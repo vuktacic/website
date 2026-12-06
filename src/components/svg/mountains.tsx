@@ -411,7 +411,7 @@ export default function Mountains() {
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fill="#71717b"
-                    fontSize="5.75"
+                    fontSize="4"
                     className="font-semibold uppercase"
                 >beautiful british columbia.</text>
                 </svg>

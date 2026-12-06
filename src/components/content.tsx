@@ -448,7 +448,7 @@ export default function LandingContent() {
                     >
                         <img src="/icons/ubc-aerodesign.png" alt="UBC AeroDesign" width="28" height="28" loading="eager" onMouseOver={handleMouseEnterIcon} onMouseLeave={handleMouseLeaveIcon} />
                         <div className="min-w-0 flex-1">
-                            <span data-role-text data-role-underline className="relative break-words underline decoration-[0px] underline-offset-2">currently building firmware for a custom flight controller @ </span>
+                            <span data-role-text data-role-underline className="relative break-words underline decoration-[0px] underline-offset-2">currently building a custom flight controller @ </span>
                             <span className="whitespace-nowrap">
                                 <span data-role-text data-role-underline className="relative underline decoration-[0px] underline-offset-2">ubc aerodesign</span>{" "}
                                 <span data-role-external-icon className="inline-flex items-center align-[-0.375em] no-underline">
