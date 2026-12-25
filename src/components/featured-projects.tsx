@@ -21,6 +21,14 @@ const featuredProjects: FeaturedProject[] = [
         label: "Open the vdar project on GitHub",
     },
     {
+        title: "vcpu",
+        description: "designed an 8-bit cpu. it's being fabricated as part of a shuttle sponsored by DeepAI",
+        image: "/previews/vcpu.webp",
+        alt: "3D view of the vcpu chip layout with its wires lit up",
+        url: "https://cpu.vuktacic.com",
+        label: "Open the interactive vcpu simulator",
+    },
+    {
         title: "shooter & feeder",
         description: "designed and built shooter and feeder for our frc robot. characterized flywheel via system identification for feedforward control. machined in house incl. custom rack & pinion. distance and angle control via camera localization",
         image: "/previews/shooter.webp",
