@@ -1,9 +1,9 @@
 import { animate } from "animejs";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 type FeaturedProject = {
     title: string;
-    description: string;
+    description: ReactNode;
     image: string;
     alt: string;
     video?: string;
@@ -11,10 +11,23 @@ type FeaturedProject = {
     label: string;
 };
 
+function DescriptionLink({ href, children }: { href: string; children: ReactNode }) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 transition-colors duration-300 hover:text-[#ffa1ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300"
+        >
+            {children}
+        </a>
+    );
+}
+
 const featuredProjects: FeaturedProject[] = [
     {
         title: "vdar",
-        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board, and firmware, along with a custom point cloud visualizer. presented to jared isaacman, head of NASA",
+        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, and circuit board, + point cloud visualizer. presented to jared isaacman, head of NASA, 170k combined views",
         image: "/previews/vdar.webp",
         alt: "Completed vdar scanner beside a point cloud it captured",
         url: "https://github.com/vuktacic/vdar",
@@ -22,7 +35,7 @@ const featuredProjects: FeaturedProject[] = [
     },
     {
         title: "vcpu",
-        description: "designed an 8-bit cpu. it's being fabricated as part of a shuttle sponsored by DeepAI",
+        description: <>designed an 8-bit cpu. it&apos;s being fabricated as part of a shuttle sponsored by DeepAI. <DescriptionLink href="https://x.com/vuktacic/status/2136548967819399526">30k views</DescriptionLink> on X</>,
         image: "/previews/vcpu.webp",
         alt: "3D view of the vcpu chip layout with its wires lit up",
         url: "https://cpu.vuktacic.com",
