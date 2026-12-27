@@ -6,7 +6,7 @@ import Icon from './icon';
 import Name from './svg/name';
 
 const socialLinks = [
-    { src: '/icons/instagram.svg', alt: 'Instagram', href: 'https://instagram.com/vuktacic' },
+    { src: '/icons/x.svg', alt: 'X', href: 'https://x.com/vuktacic' },
     { src: '/icons/linkedin.svg', alt: 'LinkedIn', href: 'https://linkedin.com/in/vuktacic' },
     { src: '/icons/github.svg', alt: 'GitHub', href: 'https://github.com/vuktacic' },
 ];
