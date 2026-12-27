@@ -35,7 +35,7 @@ const featuredProjects: FeaturedProject[] = [
     },
     {
         title: "vcpu",
-        description: <>designed an 8-bit cpu. it&apos;s being fabricated as part of a shuttle sponsored by DeepAI. <DescriptionLink href="https://x.com/vuktacic/status/2136548967819399526">30k views</DescriptionLink> on X</>,
+        description: <>designed an 8-bit cpu. it&apos;s being fabricated as part of a shuttle sponsored by DeepAI. <DescriptionLink href="https://x.com/vuktacic/status/2136548967819399526">30k views on X</DescriptionLink></>,
         image: "/previews/vcpu.webp",
         alt: "3D view of the vcpu chip layout with its wires lit up",
         url: "https://cpu.vuktacic.com",
