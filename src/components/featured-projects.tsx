@@ -27,7 +27,7 @@ function DescriptionLink({ href, children }: { href: string; children: ReactNode
 const featuredProjects: FeaturedProject[] = [
     {
         title: "vdar",
-        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, and circuit board, + point cloud visualizer. presented to jared isaacman, head of NASA, 170k combined views",
+        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board + point cloud visualizer. presented to jared isaacman, head of NASA. 170k combined views",
         image: "/previews/vdar.webp",
         alt: "Completed vdar scanner beside a point cloud it captured",
         url: "https://github.com/vuktacic/vdar",
