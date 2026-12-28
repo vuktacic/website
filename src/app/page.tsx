@@ -17,8 +17,8 @@ export default function Home() {
                 touchMultiplier: 1,
             }}>
 
-                <div className="bg-zinc-900 min-h-screen">
-                    <div className="h-12 w-full bg-zinc-900 sm:h-[8dvh] lg:h-[20dvh]"></div>
+                <div className="bg-zinc-950 min-h-screen">
+                    <div className="h-12 w-full bg-zinc-950 sm:h-[8dvh] lg:h-[20dvh]"></div>
                     <div className="flex flex-col items-center lg:min-h-screen">
                         <LandingContent />
                     </div>

@@ -257,11 +257,11 @@ export default function FeaturedProjects() {
         () => false,
     );
     return (
-        <section aria-labelledby="featured-projects-heading" className="bg-zinc-900 py-16 sm:py-20 lg:py-24">
+        <section aria-labelledby="featured-projects-heading" className="bg-zinc-950 py-16 sm:py-20 lg:py-24">
             <div className="mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-24">
                 <div className="lg:flex lg:items-start">
                     <div className="mb-8 lg:-mt-[45dvh] lg:mb-0 lg:h-[100dvh] lg:shrink-0">
-                        <p onMouseEnter={(e) => handleFeaturedHover(e, true)} onMouseLeave={(e) => handleFeaturedHover(e, false)} id="featured-projects-heading" style={{ color: "#71717b" }} className="z-10 w-fit shrink-0 bg-zinc-900 pr-4 text-sm font-semibold uppercase lg:sticky lg:top-6">featured</p>
+                        <p onMouseEnter={(e) => handleFeaturedHover(e, true)} onMouseLeave={(e) => handleFeaturedHover(e, false)} id="featured-projects-heading" style={{ color: "#71717b" }} className="z-10 w-fit shrink-0 bg-zinc-950 pr-4 text-sm font-semibold uppercase lg:sticky lg:top-6">featured</p>
                     </div>
                     <div className="ml-auto w-full max-w-3xl lg:pl-8">
                         <div className="grid grid-cols-1 items-stretch gap-x-5 gap-y-10 sm:grid-cols-2">
