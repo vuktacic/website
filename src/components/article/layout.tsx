@@ -4,8 +4,8 @@ import ProjectImage from "../project-image";
 import SiteHeader from "../site-header";
 import TextLink from "../text-link";
 import { SectionBlock } from "./blocks";
+import ChipLink from "./chip-link";
 import Contents from "./contents";
-import Simulator from "./simulator";
 
 /** Stand-in for text, so the column width and rhythm can be judged. */
 function Lines({ count }: { count: number }) {
@@ -71,10 +71,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
                                 {project.links.map((link) => <TextLink key={link.href} href={link.href}>{link.label}</TextLink>)}
                             </p>
                         </header>
-                        {/* The running simulator needs the full width. */}
-                        <div className="has-[iframe]:lg:col-span-full">
-                            {project.slug === "vcpu" ? <Simulator /> : <ProjectImage project={project} eager sizes="(min-width: 1280px) 624px, (min-width: 1024px) 55vw, calc(100vw - 48px)" />}
-                        </div>
+                        {project.slug === "vcpu" ? <ChipLink /> : <ProjectImage project={project} eager sizes="(min-width: 1280px) 624px, (min-width: 1024px) 55vw, calc(100vw - 48px)" />}
                     </div>
                     {sections && <Writeup project={project} sections={sections} />}
                 </article>
