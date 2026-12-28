@@ -1,7 +1,6 @@
-import { projects, type Project } from "@/content/projects";
+import type { Project } from "@/content/projects";
 import { headingId, sections as writeups, type Section, type Subsection } from "@/content/sections";
 import ProjectImage from "../project-image";
-import { ProjectCard, ProjectRow } from "../project-parts";
 import SiteHeader from "../site-header";
 import TextLink from "../text-link";
 import { SectionBlock } from "./blocks";
@@ -57,7 +56,6 @@ function Writeup({ project, sections }: { project: Project; sections: Section[] 
 
 export default function ArticleLayout({ project }: { project: Project }) {
     const sections = writeups[project.slug];
-    const next = projects[(projects.indexOf(project) + 1) % projects.length];
 
     return (
         <>
@@ -80,12 +78,6 @@ export default function ArticleLayout({ project }: { project: Project }) {
                     </div>
                     {sections && <Writeup project={project} sections={sections} />}
                 </article>
-
-                <nav aria-label="Next project" className={`mt-24 max-w-2xl ${sections ? "lg:ml-64" : ""}`}>
-                    <h2 className="mb-5 text-xl font-semibold">next:</h2>
-                    {sections ? <ProjectCard project={next} /> : <ProjectRow project={next} />}
-                    <p className="mt-10"><TextLink href="/projects">all projects</TextLink></p>
-                </nav>
             </main>
         </>
     );
