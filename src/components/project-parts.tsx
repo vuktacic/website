@@ -26,7 +26,7 @@ export function ProjectRow({ project, showYear = true, eager = false }: { projec
                 <span className="hidden text-sm text-zinc-500 sm:block">{showYear && project.year}</span>
                 <ProjectLink project={project} className="block">
                     <Title project={project} className="text-lg" />
-                    <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300">{project.summary}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300">{project.description}</span>
                 </ProjectLink>
             </div>
             <ProjectLink project={project} className="block" hidden>
@@ -45,7 +45,7 @@ export function ProjectCard({ project, eager = false }: { project: Project; eage
                 <Title project={project} className="text-xl" />
                 <span className="shrink-0 text-sm text-zinc-500">{project.year}</span>
             </span>
-            <span className="mt-1 block max-w-prose text-sm leading-relaxed text-zinc-300">{project.summary}</span>
+            <span className="mt-1 block max-w-prose text-sm leading-relaxed text-zinc-300">{project.description}</span>
         </ProjectLink>
     );
 }

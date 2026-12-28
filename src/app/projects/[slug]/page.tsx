@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
     const project = getProject((await params).slug);
-    return { title: `${project.title} | Vuk Tacic`, description: project.summary };
+    return { title: `${project.title} | Vuk Tacic`, description: project.description };
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

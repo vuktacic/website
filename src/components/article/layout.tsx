@@ -65,7 +65,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
                     <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
                         <header>
                             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">{project.title}</h1>
-                            <p className={`mt-4 max-w-2xl text-pretty leading-relaxed text-zinc-300 ${sections ? "text-lg" : ""}`}>{sections ? project.summary : project.description}</p>
+                            <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-zinc-300">{project.description}</p>
                             <p className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
                                 <span className="text-zinc-500">{project.year}</span>
                                 {project.links.map((link) => <TextLink key={link.href} href={link.href}>{link.label}</TextLink>)}

@@ -15,7 +15,6 @@ export default function ProjectList() {
             <main className="mx-auto w-full max-w-7xl px-6 pt-12 pb-32 sm:px-8 lg:px-24 lg:pt-20">
                 <div className="max-w-4xl">
                     <h1 className="text-4xl font-semibold sm:text-5xl">projects</h1>
-                    <p className="mt-4 text-zinc-300">things i&apos;ve built (and broken!)</p>
                     {years.map((year) => (
                         <ul key={year} aria-label={String(year)} className="mt-12">
                             {projects.filter((project) => project.year === year).map((project, index) => (

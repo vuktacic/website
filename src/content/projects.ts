@@ -11,9 +11,7 @@ export type Project = {
     title: string;
     year: number;
     disciplines: Discipline[];
-    /** One line, for dense lists. */
-    summary: string;
-    /** The full card text from the current site. */
+    /** Vuk's own words. Do not reword. */
     description: string;
     image: string;
     alt: string;
@@ -29,7 +27,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "case study",
         disciplines: ["electronics", "software"],
-        summary: "an 8-bit cpu, from verilog to a chip that's being fabricated",
         description: "designed an 8-bit cpu. it's being fabricated as part of a shuttle sponsored by DeepAI. 30k views on X",
         image: "/previews/vcpu.webp",
         alt: "3D view of the vcpu chip layout with its wires lit up",
@@ -45,7 +42,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "investigation",
         disciplines: ["electronics", "mechanical", "software"],
-        summary: "a 3d lidar scanner for about $100, shown to the head of NASA",
         description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board + point cloud visualizer. presented to jared isaacman, head of NASA. 170k combined views",
         image: "/previews/vdar.webp",
         alt: "Completed vdar scanner beside a point cloud it captured",
@@ -60,7 +56,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "case study",
         disciplines: ["robotics", "mechanical"],
-        summary: "flywheel shooter for our frc robot, aimed by camera localization",
         description: "designed and built shooter and feeder for our frc robot. characterized flywheel via system identification for feedforward control. machined in house incl. custom rack & pinion. distance and angle control via camera localization",
         image: "/previews/shooter.webp",
         video: "/previews/shooter-motion.mp4",
@@ -73,7 +68,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "short",
         disciplines: ["robotics", "community"],
-        summary: "rebuilt my frc team from 5 to 35 members and took it to #1 in bc",
         description: "rebuilt my frc team from the ground up. scaled from 5 to 35 members, went from the bottom to #1 in the province, and worked on everything (cad, mechanical, electrical, software, business, outreach)",
         image: "/previews/frc.webp",
         alt: "Creekside Robotics team gathered around their competition robot",
@@ -85,7 +79,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "case study",
         disciplines: ["robotics", "electronics", "mechanical", "software"],
-        summary: "a chess-playing robot that moves pieces from under the board",
         description: "designed a chess-playing robot. under-board gantry system, compact 2-layer pcb, and aruco tag pipeline w/ opencv",
         image: "/previews/chessbot.webp",
         alt: "CAD of the chessbot board with its under-board gantry, motors, and electronics enclosure",
@@ -97,7 +90,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "short",
         disciplines: ["mechanical", "electronics"],
-        summary: "a cardboard wind tunnel built in 48 hours for open sauce",
         description: "built a wind tunnel in 48 hours for open sauce. hacked together blowers and mosfet controllers with a smoke machine",
         image: "/previews/wind-tunnel.webp",
         alt: "Cardboard wind tunnel with an open test section, model airplane, and wired electronics",
@@ -109,7 +101,6 @@ export const projects: Project[] = [
         year: 2026,
         tier: "short",
         disciplines: ["mechanical"],
-        summary: "nine feet tall, built in eight hours in a friend's garage",
         description: "9ft trebuchet built in eight hours. hotboxed ourselves in my friends garage while cutting the wood",
         image: "/previews/trebuchet.webp",
         alt: "Wooden trebuchet under construction in a garage beside the finished build in a park",
@@ -121,7 +112,6 @@ export const projects: Project[] = [
         year: 2025,
         tier: "case study",
         disciplines: ["robotics", "mechanical", "software"],
-        summary: "a rubik's cube solver for under $125 that solves in under 20 seconds",
         description: "built a rubik's cube solver under $125. automatic colour detection and solving via kociemba. sub-20 solve time",
         image: "/previews/cuber.webp",
         alt: "Built Cuber robot holding a Rubik's Cube beside its CAD assembly",
@@ -136,7 +126,6 @@ export const projects: Project[] = [
         year: 2025,
         tier: "short",
         disciplines: ["community"],
-        summary: "bc's largest high school developer community, 500 members",
         description: "grew the largest high school developer community in bc to 500 members and organized the largest high school hackathons in bc with a local university",
         image: "/previews/bcydc.webp",
         alt: "Scrapyard Vancouver participants gathered together at their hackathon",
