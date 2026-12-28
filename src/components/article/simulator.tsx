@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import TextLink from "../text-link";
 
 /** The live simulator, loaded only when asked for. */
 export default function Simulator() {
@@ -17,7 +16,6 @@ export default function Simulator() {
                     <span className="absolute bottom-4 left-4 bg-white px-4 py-2 font-semibold text-zinc-950 transition-colors duration-300 group-hover:bg-[#ffa1ad]">run the chip</span>
                 </button>
             )}
-            <p className="mt-2.5 text-sm"><TextLink href="https://cpu.vuktacic.com" iconSize={14}>open it full screen</TextLink></p>
         </div>
     );
 }
