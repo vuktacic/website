@@ -1,0 +1,103 @@
+/* No top value: the art keeps its natural place, right after the content, and --rise moves it up from there.
+   The ridge therefore clears the text at any size. .landing clips whatever runs off the screen. */
+.art {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    margin-top: calc(-1 * var(--rise, 0px));
+    pointer-events: none;
+    user-select: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+}
+
+/* The files hold one pixel per dot, shown at 3px each. Rounding keeps every dot on whole screen pixels. */
+.a {
+    --rise: 174px;
+    right: round(min(0px, (100vw - 1440px) * 0.6), 1px);
+    width: 1920px;
+    height: 720px;
+    background-image: url("/art/a.png");
+}
+
+.coarse {
+    background-image: url("/art/a-coarse.png");
+}
+
+.c {
+    --rise: 402px;
+    right: round(min(0px, (100vw - 1280px) * 0.8), 1px);
+    width: 1200px;
+    height: 960px;
+    background-image: url("/art/c.png");
+}
+
+/* Round dots, aligned to the text column. Same side padding as the page. */
+.b {
+    --rise: calc(-1 * round(clamp(12px, 4dvh, 40px), 1px));
+    left: round(calc(max(0px, (100vw - 80rem) / 2) + 6rem), 1px);
+    right: auto;
+    width: 576px;
+    height: 152px;
+    background-image: url("/art/b.png");
+    image-rendering: auto;
+}
+
+@media (max-width: 63.99rem) {
+    .a {
+        --rise: -8px;
+        right: 0;
+    }
+
+    .b {
+        left: 2rem;
+    }
+
+    .c {
+        --rise: 0px;
+        right: 0;
+    }
+}
+
+@media (max-width: 39.99rem) {
+    .a {
+        --rise: 27px;
+        width: 600px;
+        height: 480px;
+        background-image: url("/art/a-small.png");
+    }
+
+    .coarse {
+        background-image: url("/art/a-small-coarse.png");
+    }
+
+    .b {
+        left: 1.5rem;
+        width: 340px;
+        height: 128px;
+        background-image: url("/art/b-small.png");
+    }
+
+    .c {
+        --rise: 24px;
+        width: 390px;
+        height: 480px;
+        background-image: url("/art/c-small.png");
+    }
+}
+
+/* Short phones have no room left for a whole strip or corner. */
+@media (max-width: 39.99rem) and (max-height: 45rem) {
+    .b,
+    .c {
+        display: none;
+    }
+}
+
+/* These windows are too small to fit on one screen, so the page scrolls and goes without art. */
+@media (max-width: 21.99rem), (max-height: 33.99rem) {
+    .art {
+        display: none;
+    }
+}
