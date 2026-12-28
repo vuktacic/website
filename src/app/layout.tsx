@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import PrototypeSwitcher from "@/components/prototype-switcher";
 import SmoothScroll from "@/components/smooth-scroll";
 
 const switzer = localFont({
@@ -53,7 +52,6 @@ export const metadata: Metadata = {
                         className={`${switzer.variable} antialiased bg-zinc-950 text-white min-h-dvh font-sans overflow-x-hidden`}
                     >
                         <SmoothScroll>{children}</SmoothScroll>
-                        <PrototypeSwitcher />
                     </body>
                 </html>
             </>
