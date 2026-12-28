@@ -150,8 +150,6 @@ export function getProject(slug: string) {
     return project;
 }
 
-export const selected = ["vdar", "vcpu", "shooter", "chessbot", "cuber", "creekside"].map(getProject);
-
 /** Starting sections for a writeup in each tier. */
 export const outlines: Record<Tier, string[]> = {
     short: ["the plan", "the build", "what i'd change"],

@@ -41,7 +41,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
                         <h1 className={`text-balance font-semibold leading-[1.05] tracking-tight ${short ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl lg:text-7xl"}`}>{project.title}</h1>
                         <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-zinc-300">{project.summary}</p>
                         <p className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
-                            <span className="text-zinc-500">{project.year}, {tier}</span>
+                            <span className="text-zinc-500">{project.year}</span>
                             {project.links.map((link) => <TextLink key={link.href} href={link.href}>{link.label}</TextLink>)}
                         </p>
                     </header>

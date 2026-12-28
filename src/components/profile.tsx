@@ -1,5 +1,6 @@
-import { roles } from "@/content/profile";
+import { roles, socialLinks } from "@/content/profile";
 import { ExternalIcon } from "./arrows";
+import Icon from "./icon";
 import SmartLink from "./smart-link";
 
 function InlineLink({ href, label, children }: { href: string; label: string; children: string }) {
@@ -35,6 +36,15 @@ function RoleLink({ icon, alt, href, description, index }: { icon: string; alt: 
                 </span>
             </span>
         </SmartLink>
+    );
+}
+
+export function Contact() {
+    return (
+        <div className="fade-text -ml-2.5 flex h-12 flex-wrap items-center gap-x-1 lg:ml-0">
+            {socialLinks.map((link) => <Icon key={link.alt} {...link} size={24} />)}
+            <span className="ml-2 text-sm text-zinc-400">vuktacic@student.ubc.ca</span>
+        </div>
     );
 }
 

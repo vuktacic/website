@@ -29,7 +29,7 @@ export default function ProjectGallery() {
             </div>
             <p className="sr-only" role="status">{shown.length} projects</p>
             <ul className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2">
-                {shown.map((project, index) => <li key={project.slug}><ProjectCard project={project} links eager={index < 4} /></li>)}
+                {shown.map((project, index) => <li key={project.slug}><ProjectCard project={project} eager={index < 4} /></li>)}
             </ul>
         </>
     );

@@ -20,7 +20,7 @@ export default function ProjectList() {
                     {years.map((year) => (
                         <ul key={year} aria-label={String(year)} className="mt-12">
                             {projects.filter((project) => project.year === year).map((project, index) => (
-                                <li key={project.slug}><ProjectRow project={project} showYear={index === 0} links eager={index < 5} /></li>
+                                <li key={project.slug}><ProjectRow project={project} showYear={index === 0} eager={index < 5} /></li>
                             ))}
                         </ul>
                     ))}

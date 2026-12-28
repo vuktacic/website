@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const groups = [
-    { name: "home", pages: [["/", "index"], ["/home-gallery", "gallery"], ["/home-split", "split"]] },
+    { name: "home", pages: [["/", "home"]] },
     { name: "projects", pages: [["/projects", "list"], ["/projects/gallery", "gallery"]] },
-    { name: "tiers", pages: [["/projects/wind-tunnel", "short"], ["/projects/vcpu", "case study"], ["/projects/vdar", "investigation"]] },
+    { name: "project pages", pages: [["/projects/wind-tunnel", "wind tunnel"], ["/projects/vcpu", "vcpu"], ["/projects/vdar", "vdar"]] },
     { name: "about", pages: [["/about", "about"]] },
 ] as const;
 
