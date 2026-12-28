@@ -7,7 +7,6 @@ const groups = [
     { name: "home", pages: [["/", "home"]] },
     { name: "projects", pages: [["/projects", "list"], ["/projects/gallery", "gallery"]] },
     { name: "project pages", pages: [["/projects/wind-tunnel", "wind tunnel"], ["/projects/vcpu", "vcpu"], ["/projects/vdar", "vdar"]] },
-    { name: "about", pages: [["/about", "about"]] },
 ] as const;
 
 /** Prototype only. Delete this and its use in layout.tsx once a direction is picked. */

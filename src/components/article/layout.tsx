@@ -1,6 +1,5 @@
 import { outlines, projects, type Project } from "@/content/projects";
 import { sections as projectSections, type Section } from "@/content/sections";
-import Bottom from "../bottom";
 import ProjectImage from "../project-image";
 import { ProjectCard } from "../project-parts";
 import SiteHeader from "../site-header";
@@ -35,7 +34,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
     return (
         <>
             <SiteHeader />
-            <main className="mx-auto w-full max-w-7xl px-6 pt-12 sm:px-8 lg:px-24 lg:pt-20">
+            <main className="mx-auto w-full max-w-7xl px-6 pt-12 pb-32 sm:px-8 lg:px-24 lg:pt-20">
                 <article>
                     <header className={column}>
                         <h1 className={`text-balance font-semibold leading-[1.05] tracking-tight ${short ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl lg:text-7xl"}`}>{project.title}</h1>
@@ -76,7 +75,6 @@ export default function ArticleLayout({ project }: { project: Project }) {
                     <p className="mt-10"><TextLink href="/projects">all projects</TextLink></p>
                 </nav>
             </main>
-            <Bottom />
         </>
     );
 }

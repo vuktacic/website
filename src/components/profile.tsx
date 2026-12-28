@@ -39,13 +39,12 @@ function RoleLink({ icon, alt, href, description, index }: { icon: string; alt: 
     );
 }
 
-export function Contact() {
-    return (
-        <div className="fade-text -ml-2.5 flex h-12 flex-wrap items-center gap-x-1 lg:ml-0">
-            {socialLinks.map((link) => <Icon key={link.alt} {...link} size={24} />)}
-            <span className="ml-2 text-sm text-zinc-400">vuktacic@student.ubc.ca</span>
-        </div>
-    );
+export function Socials({ size }: { size: number }) {
+    return <div className="flex items-center">{socialLinks.map((link) => <Icon key={link.alt} {...link} size={size} />)}</div>;
+}
+
+export function Email() {
+    return <span className="text-sm text-zinc-400">vuktacic@student.ubc.ca</span>;
 }
 
 export function CurrentRole() {
@@ -54,7 +53,7 @@ export function CurrentRole() {
 
 export function PreviousRoles() {
     return (
-        <div className="space-y-4">
+        <div className="space-y-[clamp(0.5rem,2dvh,1rem)]">
             <h2 className="text-xl font-semibold">previously:</h2>
             {roles.map((role, index) => <RoleLink key={role.alt} {...role} index={index + 4} />)}
         </div>

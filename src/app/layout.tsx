@@ -50,7 +50,7 @@ export const metadata: Metadata = {
             <>
                 <html lang="en">
                     <body
-                        className={`${switzer.variable} antialiased bg-zinc-950 text-white min-h-screen font-sans overflow-x-hidden`}
+                        className={`${switzer.variable} antialiased bg-zinc-950 text-white min-h-dvh font-sans overflow-x-hidden`}
                     >
                         <SmoothScroll>{children}</SmoothScroll>
                         <PrototypeSwitcher />

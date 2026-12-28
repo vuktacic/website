@@ -28,21 +28,26 @@ body {
     font-synthesis: none;
 }
 
-.mountains [data-mountain-caption] {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 300ms ease;
-}
+/* The landing page fits one screen. Very short windows, like a phone on its side, can still scroll to reach everything. */
+@media (max-width: 63.99rem) and (max-height: 43rem) {
+    .landing {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
 
-@media (hover: hover) and (pointer: fine) {
-    .mountains[data-drawn="true"]:hover [data-mountain-caption] {
-        opacity: 1;
+    .landing header {
+        padding-top: 0.5rem;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .mountains [data-mountain-caption] {
-        transition: none;
+@media (min-width: 22rem) and (min-height: 34rem) {
+    html:has(.landing) {
+        overflow: hidden;
+    }
+
+    .landing {
+        height: 100dvh;
+        overflow: hidden;
     }
 }
 

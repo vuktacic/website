@@ -1,22 +1,23 @@
-import Bottom from "@/components/bottom";
-import { Bio, Contact, CurrentRole, PreviousRoles } from "@/components/profile";
+import { Bio, CurrentRole, Email, PreviousRoles, Socials } from "@/components/profile";
 import SiteHeader from "@/components/site-header";
 import Name from "@/components/svg/name";
 
 export default function Home() {
     return (
-        <>
+        <div className="landing">
             <SiteHeader home />
-            <main className="mx-auto grid w-full max-w-7xl gap-x-24 gap-y-10 px-6 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-24 lg:pt-14">
-                <div className="max-w-xl">
-                    <div className="mb-5 h-12 w-fit"><Name /></div>
+            <main className="mx-auto grid w-full max-w-7xl gap-x-24 gap-y-[clamp(0.5rem,3dvh,2rem)] px-6 pt-[clamp(0.75rem,4dvh,3.5rem)] sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-24">
+                <div className="max-w-xl space-y-[clamp(0.75rem,3dvh,2rem)]">
+                    <div className="h-10 w-fit sm:h-12"><Name /></div>
                     <Bio />
-                    <div className="mt-6 mb-8"><CurrentRole /></div>
+                    <CurrentRole />
                     <PreviousRoles />
                 </div>
-                <Contact />
+                <div className="flex items-center gap-3 lg:h-12">
+                    <div className="hidden lg:block"><Socials size={24} /></div>
+                    <Email />
+                </div>
             </main>
-            <Bottom />
-        </>
+        </div>
     );
 }
