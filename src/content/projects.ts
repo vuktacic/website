@@ -1,7 +1,7 @@
 export const disciplines = ["robotics", "electronics", "mechanical", "software", "machine learning", "community"] as const;
 export type Discipline = (typeof disciplines)[number];
 
-/** How deep the writeup goes. Preliminary sort, change `tier` below to move one. */
+/** Planned depth of each writeup. A note for later, nothing on the site uses it yet. */
 export type Tier = "short" | "case study" | "investigation";
 
 export type ProjectLink = { label: string; href: string };
@@ -24,21 +24,6 @@ export type Project = {
 
 export const projects: Project[] = [
     {
-        slug: "vdar",
-        title: "vdar",
-        year: 2026,
-        tier: "investigation",
-        disciplines: ["electronics", "mechanical", "software"],
-        summary: "a 3d lidar scanner for about $100, shown to the head of NASA",
-        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board + point cloud visualizer. presented to jared isaacman, head of NASA. 170k combined views",
-        image: "/previews/vdar.webp",
-        alt: "Completed vdar scanner beside a point cloud it captured",
-        links: [
-            { label: "github", href: "https://github.com/vuktacic/vdar" },
-            { label: "video", href: "https://www.youtube.com/shorts/brxcMjVyBjw" },
-        ],
-    },
-    {
         slug: "vcpu",
         title: "vcpu",
         year: 2026,
@@ -52,6 +37,21 @@ export const projects: Project[] = [
             { label: "simulator", href: "https://cpu.vuktacic.com" },
             { label: "github", href: "https://github.com/vuktacic/vcpu" },
             { label: "post", href: "https://x.com/vuktacic/status/2136548967819399526" },
+        ],
+    },
+    {
+        slug: "vdar",
+        title: "vdar",
+        year: 2026,
+        tier: "investigation",
+        disciplines: ["electronics", "mechanical", "software"],
+        summary: "a 3d lidar scanner for about $100, shown to the head of NASA",
+        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board + point cloud visualizer. presented to jared isaacman, head of NASA. 170k combined views",
+        image: "/previews/vdar.webp",
+        alt: "Completed vdar scanner beside a point cloud it captured",
+        links: [
+            { label: "github", href: "https://github.com/vuktacic/vdar" },
+            { label: "video", href: "https://www.youtube.com/shorts/brxcMjVyBjw" },
         ],
     },
     {
@@ -149,10 +149,3 @@ export function getProject(slug: string) {
     if (!project) throw new Error(`Unknown project: ${slug}`);
     return project;
 }
-
-/** Starting sections for a writeup in each tier. */
-export const outlines: Record<Tier, string[]> = {
-    short: ["the plan", "the build", "what i'd change"],
-    "case study": ["motivation", "what i did", "design decisions", "problems & iterations", "outcome"],
-    investigation: ["question", "method", "results", "limits & failures"],
-};
