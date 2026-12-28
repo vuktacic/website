@@ -11,7 +11,7 @@ export default function TextLink({ href, children, className = "", iconSize = 16
             <span className="lift">{children.slice(0, cut)}</span>
             <span className="whitespace-nowrap">
                 <span className="lift">{children.slice(cut)}</span>{" "}
-                <span className="nudge inline-block align-[-0.15em]"><Icon size={iconSize} /></span>
+                <span className="nudge inline-block align-middle"><Icon size={iconSize} /></span>
             </span>
         </SmartLink>
     );

@@ -13,7 +13,7 @@ function Title({ project, className }: { project: Project; className: string }) 
     return (
         <h3 className={`font-semibold text-white ${className}`}>
             <span className="lift">{project.title}</span>{" "}
-            <span className="nudge inline-block align-[-0.12em]"><ArrowIcon size={18} /></span>
+            <span className="nudge inline-block align-middle"><ArrowIcon size={18} /></span>
         </h3>
     );
 }

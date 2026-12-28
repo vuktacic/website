@@ -32,7 +32,7 @@ function RoleLink({ icon, alt, href, description, index }: { icon: string; alt: 
                 <span className="lift break-words">{description.slice(0, cut)}</span>
                 <span className="whitespace-nowrap">
                     <span className="lift">{description.slice(cut)}</span>{" "}
-                    <span className="nudge inline-block align-[-0.2em]"><ExternalIcon size={20} /></span>
+                    <span className="nudge inline-block align-middle"><ExternalIcon size={20} /></span>
                 </span>
             </span>
         </SmartLink>
