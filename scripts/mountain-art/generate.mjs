@@ -2,8 +2,7 @@
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { clamp, render, smooth, terrain } from "./render.mjs";
-import { reshape } from "./reshape.mjs";
-import { mountains, output, views } from "./views.mjs";
+import { edges, mountain, output, pitch, views } from "./views.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const SAMPLES = 4;
@@ -61,40 +60,29 @@ function tones(scene, valley, columns, rows) {
     return tone;
 }
 
-/** A few flecks blown off the ridge into the sky, thinning out with height. */
-function spindrift(tone, columns, rows, { amount, reach, from }) {
-    for (let x = Math.round(columns * from); x < columns; x++) {
-        let ridge = 0;
-        while (ridge < rows && tone[ridge * columns + x] < 0.02) ridge++;
-        if (ridge === rows) continue;
-        for (let y = Math.max(0, Math.round(ridge - reach * 2.5)); y < ridge; y++) {
-            const noise = Math.abs(Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1;
-            if (noise < amount * Math.exp((y - ridge) / reach)) tone[y * columns + x] = 0.4 + 0.35 * ((noise * 9973) % 1);
-        }
-    }
-}
-
-/** Round dots that grow and brighten with the tone. */
-function dots(tone, columns, rows, pitch) {
-    const scale = 3;
-    const cell = pitch * scale;
-    const pixels = Buffer.alloc(columns * rows * cell * cell * 4);
+/**
+ * What the hover light needs, as three grey images stacked top to bottom: how far each dot faces right, up and
+ * towards the viewer, scaled by how bright its surface is. In the first one, middle grey is zero.
+ */
+function surface(scene, columns, rows) {
+    const pixels = Buffer.alloc(columns * rows * 3);
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < columns; x++) {
-            const value = tone[y * columns + x];
-            if (value < 0.09 * BAYER[(y % 8) * 8 + (x % 8)] + 0.004) continue;
-            const radius = cell * (0.13 + 0.31 * Math.sqrt(value));
-            const level = Math.min(PALETTE.length - 1.001, 0.6 + value * (PALETTE.length - 1));
-            const colour = PALETTE[level | 0].map((from, i) => Math.round(from + (PALETTE[(level | 0) + 1][i] - from) * (level % 1)));
-            for (let py = 0; py < cell; py++) {
-                for (let px = 0; px < cell; px++) {
-                    const alpha = clamp(radius - Math.hypot(px + 0.5 - cell / 2, py + 0.5 - cell / 2) + 0.5);
-                    if (alpha) pixels.set([...colour, Math.round(alpha * 255)], ((y * cell + py) * columns * cell + x * cell + px) * 4);
-                }
+            const sum = [0, 0, 0];
+            for (let s = 0; s < SAMPLES * SAMPLES; s++) {
+                const k = (y * SAMPLES + ((s / SAMPLES) | 0)) * scene.columns + x * SAMPLES + (s % SAMPLES);
+                if (scene.depth[k] === Infinity) continue;
+                const bright = (0.45 + 0.55 * scene.snow[k]) * (0.5 + scene.relief[k]);
+                for (let c = 0; c < 3; c++) sum[c] += (scene.normal[k * 3 + c] * bright) / (SAMPLES * SAMPLES);
             }
+            const edge = edges(x / columns, y / rows);
+            const k = y * columns + x;
+            pixels[k] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, sum[0] * edge)));
+            pixels[k + columns * rows] = Math.round(255 * clamp(sum[1] * edge));
+            pixels[k + columns * rows * 2] = Math.round(255 * clamp(sum[2] * edge));
         }
     }
-    return sharp(pixels, { raw: { width: columns * cell, height: rows * cell, channels: 4 } });
+    return sharp(pixels, { raw: { width: columns, height: rows * 3, channels: 1 } });
 }
 
 /** One square per cell, so the page scales it up with no blur. */
@@ -116,30 +104,21 @@ async function heights({ file, step, scale }) {
     return { data: Float32Array.from(new Uint16Array(data.buffer, data.byteOffset, info.width * info.height), (v) => v * scale), width: info.width, height: info.height, step };
 }
 
-const loaded = {};
-async function load(name) {
-    const view = mountains[name];
-    const map = await heights(view);
-    return terrain(view.shape ? reshape(map, view, view.shape) : map, view.edits);
-}
-
-const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(views);
-for (const name of names) {
-    const { mountain = "tantalus", size, pitch, focal, summit, lift, fade, drift, dots: round } = views[name];
-    const view = mountains[mountain];
+const at = terrain(await heights(mountain), mountain.edits);
+const perDot = SAMPLES / pitch;
+for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(views)) {
+    const { size, focal, summit, fade } = views[name];
     const [columns, rows] = size.map((length) => length / pitch);
-    const perDot = SAMPLES / pitch;
-    const scene = render(await (loaded[mountain] ??= load(mountain)), { ...view, lift: lift ?? view.lift }, {
+    const scene = render(at, mountain, {
         columns: columns * SAMPLES,
         rows: rows * SAMPLES,
         focal: focal * perDot,
         summitX: summit[0] * perDot,
         summitY: summit[1] * perDot,
     });
-    const tone = tones(scene, view.valley, columns, rows);
+    const tone = tones(scene, mountain.valley, columns, rows);
     for (let k = 0; k < tone.length; k++) tone[k] = clamp(tone[k] * fade((k % columns) / columns, Math.floor(k / columns) / rows));
-    const file = here(`${output}/${name}.png`);
-    if (drift) spindrift(tone, columns, rows, drift);
-    const result = await (round ? dots(tone, columns, rows, pitch) : squares(tone, columns, rows)).png({ compressionLevel: 9 }).toFile(file);
-    console.log(`${name}: ${columns}x${rows}, ${(result.size / 1024).toFixed(1)} KB`);
+    const art = await squares(tone, columns, rows).png({ compressionLevel: 9 }).toFile(here(`${output}/${name}.png`));
+    const light = await surface(scene, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${name}-light.webp`));
+    console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(light.size / 1024).toFixed(1)} KB`);
 }

@@ -34,7 +34,7 @@ export function terrain({ data, width, height, step }, edits = []) {
 
 /**
  * columns and rows are samples. focal is in samples, and summitX and summitY say where the summit lands,
- * so every composition is a different crop of the same view.
+ * so both sizes are crops of the same view.
  */
 export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, { columns, rows, focal, summitX, summitY }) {
     const light = new Float32Array(columns * rows);
@@ -42,6 +42,8 @@ export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, 
     const depth = new Float32Array(columns * rows).fill(Infinity);
     const elevation = new Float32Array(columns * rows);
     const relief = new Float32Array(columns * rows);
+    // Which way the ground faces on screen: right, up and towards the viewer.
+    const normal = new Float32Array(columns * rows * 3);
 
     const eyeX = summit.x - Math.cos(yaw * RAD) * distance;
     const eyeY = summit.y - Math.sin(yaw * RAD) * distance;
@@ -86,6 +88,10 @@ export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, 
             const shape = clamp(0.5 + hollow * 0.09);
             const cover = smooth(56, 42, slope - Math.max(-9, Math.min(16, hollow * 1.6))) * smooth(treeline - 250, treeline + 100, z);
 
+            const steep = 1 / Math.hypot(gx * lift, gy * lift, 1);
+            const right = (gx * Math.sin(yaw * RAD) - gy * Math.cos(yaw * RAD)) * lift * steep;
+            const toward = (gx * Math.cos(yaw * RAD) + gy * Math.sin(yaw * RAD)) * lift * steep;
+
             for (let r = row; r < top; r++) {
                 const k = r * columns + column;
                 light[k] = clamp(value * (0.8 + 0.4 * shape));
@@ -93,11 +99,14 @@ export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, 
                 snow[k] = cover;
                 depth[k] = far;
                 elevation[k] = z;
+                normal[k * 3] = right;
+                normal[k * 3 + 1] = steep;
+                normal[k * 3 + 2] = toward;
             }
             top = row;
         }
     }
-    return { light, snow, depth, elevation, relief, columns, rows };
+    return { light, snow, depth, elevation, relief, normal, columns, rows };
 }
 
 export { clamp, smooth };
