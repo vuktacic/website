@@ -1,9 +1,11 @@
 import styles from "./mountain-art.module.css";
 
-export const mountainArtVariants = ["a", "a-coarse", "b", "c"] as const;
+export const mountainArtVariants = ["side", "front", "a", "a-coarse", "b", "c"] as const;
 export type MountainArtVariant = (typeof mountainArtVariants)[number];
 
 const classes: Record<MountainArtVariant, string> = {
+    side: styles.side,
+    front: styles.front,
     a: styles.a,
     "a-coarse": `${styles.a} ${styles.coarse}`,
     b: styles.b,
