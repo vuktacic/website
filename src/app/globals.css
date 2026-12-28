@@ -45,3 +45,105 @@ body {
         transition: none;
     }
 }
+
+/* Shared hover language. Same motion as the original anime.js handlers: text slides left,
+   its underline thickens, the icon slides right and turns pink. */
+.lift {
+    position: relative;
+    left: 0;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0;
+    text-underline-offset: 2px;
+    transition: left 300ms ease-in-out, text-decoration-thickness 300ms ease-in-out;
+}
+
+.lift-still {
+    text-decoration-thickness: 0.5px;
+}
+
+.nudge {
+    color: #71717b;
+    transition: translate 300ms ease-in-out, color 800ms ease-in-out;
+}
+
+.warm {
+    transition: color 800ms ease-in-out;
+}
+
+.wiggle {
+    transition: rotate 500ms ease-in-out, scale 300ms ease-in-out, translate 300ms ease-in-out;
+}
+
+.frame {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: outline-color 800ms ease-in-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hoverable:hover .lift {
+        left: -3px;
+        text-decoration-thickness: 2px;
+    }
+
+    .hoverable:hover .lift-still {
+        left: 0;
+    }
+
+    .hoverable:hover .nudge {
+        translate: 3px;
+        color: #ffa1ad;
+    }
+
+    .hoverable:hover .wiggle {
+        rotate: 12deg;
+        scale: 1.1;
+    }
+
+    .hoverable .wiggle:hover {
+        rotate: 372deg;
+    }
+
+    .hoverable:hover .wiggle-left {
+        rotate: -12deg;
+        translate: -3px;
+    }
+
+    .hoverable .wiggle-left:hover {
+        rotate: -372deg;
+    }
+
+    .hoverable:hover .frame {
+        outline-color: #ffa1ad;
+    }
+
+    .warm:hover {
+        color: #ffa1ad;
+    }
+}
+
+.fade-text {
+    animation: fade-up 1000ms cubic-bezier(0.5, 1, 0.89, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-text {
+        animation: none;
+    }
+
+    .lift,
+    .nudge,
+    .wiggle,
+    .frame,
+    .warm {
+        transition: none;
+    }
+}

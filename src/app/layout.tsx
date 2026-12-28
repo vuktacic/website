@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import Script from "next/script";
+import PrototypeSwitcher from "@/components/prototype-switcher";
+import SmoothScroll from "@/components/smooth-scroll";
 
 const switzer = localFont({
     src: "../../public/fonts/switzer/Switzer-Variable.woff2",
@@ -47,21 +48,12 @@ export const metadata: Metadata = {
     export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
         return (
             <>
-                <Script async src="https://www.googletagmanager.com/gtag/js?id=G-Z5XKY87YL8" />
-                <Script id="google-analytics">{`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-
-                gtag('config', 'G-Z5XKY87YL8');
-            `}</Script>
-
-
                 <html lang="en">
                     <body
                         className={`${switzer.variable} antialiased bg-zinc-950 text-white min-h-screen font-sans overflow-x-hidden`}
                     >
-                        {children}
+                        <SmoothScroll>{children}</SmoothScroll>
+                        <PrototypeSwitcher />
                     </body>
                 </html>
             </>
