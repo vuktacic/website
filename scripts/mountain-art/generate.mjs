@@ -1,9 +1,9 @@
-// Rebuilds public/art from source/tantalus.png. Run: node scripts/mountain-art/generate.mjs [name ...]
+// Rebuilds public/art from the height maps in source. Run: node scripts/mountain-art/generate.mjs [name ...]
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { place, plate } from "./photo.mjs";
+import { blackTusk } from "./black-tusk.mjs";
 import { clamp, render, smooth, terrain } from "./render.mjs";
-import { edits, output, source, view, views } from "./views.mjs";
+import { mountains, output, views } from "./views.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const SAMPLES = 4;
@@ -24,7 +24,7 @@ const BAYER = Array.from({ length: 64 }, (_, i) => {
 const PALETTE = ["#2b1519", "#6b3a41", "#c4737e", "#ffa1ad", "#fff1ef"].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
 
 /** Averages the samples in each cell, then turns light and snow into one tone between 0 and 1. */
-function tones(scene, columns, rows) {
+function tones(scene, valley, columns, rows) {
     const tone = new Float32Array(columns * rows);
     const crest = new Float32Array(columns * rows);
 
@@ -39,7 +39,7 @@ function tones(scene, columns, rows) {
                     const k = (y * SAMPLES + sy) * scene.columns + x * SAMPLES + sx;
                     if (scene.depth[k] === Infinity) continue;
                     count++;
-                    const high = smooth(view.valley[0], view.valley[1], scene.elevation[k]);
+                    const high = smooth(valley[0], valley[1], scene.elevation[k]);
                     const sun = smooth(0, 0.85, scene.light[k]);
                     const value = high * (sun * (0.32 + 0.64 * scene.snow[k]) + 0.012 + 0.05 * scene.snow[k] * scene.relief[k]);
                     sum += value;
@@ -111,29 +111,28 @@ function squares(tone, columns, rows) {
     return sharp(pixels, { raw: { width: columns, height: rows, channels: 4 } });
 }
 
-const { data, info } = await sharp(here(source.file)).toColourspace("grey16").raw({ depth: "ushort" }).toBuffer({ resolveWithObject: true });
-const metres = Float32Array.from(new Uint16Array(data.buffer, data.byteOffset, info.width * info.height), (v) => v * source.scale);
-const at = terrain({ data: metres, width: info.width, height: info.height, step: source.step }, edits);
+async function heights({ file, step, scale }) {
+    const { data, info } = await sharp(here(file)).toColourspace("grey16").raw({ depth: "ushort" }).toBuffer({ resolveWithObject: true });
+    return { data: Float32Array.from(new Uint16Array(data.buffer, data.byteOffset, info.width * info.height), (v) => v * scale), width: info.width, height: info.height, step };
+}
 
-const fromTerrain = ({ pitch, focal, summit, lift = view.lift }, columns, rows) => {
+const loaded = {};
+const load = (name) => (loaded[name] ??= (name === "tusk" ? blackTusk(here(mountains.tusk.file)) : heights(mountains[name])).then((map) => terrain(map, mountains[name].edits)));
+
+const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(views);
+for (const name of names) {
+    const { mountain = "tantalus", size, pitch, focal, summit, lift, fade, drift, dots: round } = views[name];
+    const view = mountains[mountain];
+    const [columns, rows] = size.map((length) => length / pitch);
     const perDot = SAMPLES / pitch;
-    const scene = render(at, { ...view, lift }, {
+    const scene = render(await load(mountain), { ...view, lift: lift ?? view.lift }, {
         columns: columns * SAMPLES,
         rows: rows * SAMPLES,
         focal: focal * perDot,
         summitX: summit[0] * perDot,
         summitY: summit[1] * perDot,
     });
-    return tones(scene, columns, rows);
-};
-
-const fromPhoto = async (settings, columns, rows) => place(await plate(settings.photo, here), { ...settings, columns, rows });
-
-const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(views);
-for (const name of names) {
-    const { size, pitch, fade, drift, dots: round } = views[name];
-    const [columns, rows] = size.map((length) => length / pitch);
-    const tone = views[name].photo ? await fromPhoto(views[name], columns, rows) : fromTerrain(views[name], columns, rows);
+    const tone = tones(scene, view.valley, columns, rows);
     for (let k = 0; k < tone.length; k++) tone[k] = clamp(tone[k] * fade((k % columns) / columns, Math.floor(k / columns) / rows));
     const file = here(`${output}/${name}.png`);
     if (drift) spindrift(tone, columns, rows, drift);

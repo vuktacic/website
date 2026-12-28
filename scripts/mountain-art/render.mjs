@@ -36,7 +36,7 @@ export function terrain({ data, width, height, step }, edits = []) {
  * columns and rows are samples. focal is in samples, and summitX and summitY say where the summit lands,
  * so every composition is a different crop of the same view.
  */
-export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, { columns, rows, focal, summitX, summitY }) {
+export function render(at, { summit, yaw, distance, eye, near = 2500, lift, sun, treeline }, { columns, rows, focal, summitX, summitY }) {
     const light = new Float32Array(columns * rows);
     const snow = new Float32Array(columns * rows);
     const depth = new Float32Array(columns * rows).fill(Infinity);
@@ -64,7 +64,7 @@ export function render(at, { summit, yaw, distance, eye, lift, sun, treeline }, 
         const dy = Math.sin(yaw * RAD) + Math.cos(yaw * RAD) * across;
         let top = rows;
 
-        for (let far = 2500; far < distance + 5000 && top > 0; far += 3) {
+        for (let far = near; far < distance + 5000 && top > 0; far += 3) {
             const x = eyeX + dx * far;
             const y = eyeY + dy * far;
             const z = at(x, y);

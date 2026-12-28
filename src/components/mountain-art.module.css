@@ -33,24 +33,13 @@
     background-image: url("/art/c.png");
 }
 
-/* Black Tusk from two sides. */
-.side,
-.front {
-    right: round(min(0px, (100vw - 1440px) * 0.6), 1px);
-}
-
+/* Black Tusk. */
 .side {
-    --rise: 168px;
+    --rise: 198px;
+    right: round(min(0px, (100vw - 1440px) * 0.6), 1px);
     width: 1920px;
     height: 720px;
     background-image: url("/art/side.png");
-}
-
-.front {
-    --rise: 249px;
-    width: 1200px;
-    height: 780px;
-    background-image: url("/art/front.png");
 }
 
 /* Round dots, aligned to the text column. Same side padding as the page. */
@@ -66,8 +55,7 @@
 
 @media (max-width: 63.99rem) {
     .a,
-    .side,
-    .front {
+    .side {
         --rise: -8px;
         right: 0;
     }
@@ -90,16 +78,11 @@
         background-image: url("/art/a-small.png");
     }
 
-    .side,
-    .front {
+    .side {
         --rise: 15px;
         width: 600px;
         height: 480px;
         background-image: url("/art/side-small.png");
-    }
-
-    .front {
-        background-image: url("/art/front-small.png");
     }
 
     .coarse {
