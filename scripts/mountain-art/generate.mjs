@@ -1,8 +1,8 @@
-// Rebuilds public/art from the height maps in source. Run: node scripts/mountain-art/generate.mjs [name ...]
+// Rebuilds public/art from the height map in source. Run: node scripts/mountain-art/generate.mjs [name ...]
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { blackTusk } from "./black-tusk.mjs";
 import { clamp, render, smooth, terrain } from "./render.mjs";
+import { reshape } from "./reshape.mjs";
 import { mountains, output, views } from "./views.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -117,7 +117,11 @@ async function heights({ file, step, scale }) {
 }
 
 const loaded = {};
-const load = (name) => (loaded[name] ??= (name === "tusk" ? blackTusk(here(mountains.tusk.file)) : heights(mountains[name])).then((map) => terrain(map, mountains[name].edits)));
+async function load(name) {
+    const view = mountains[name];
+    const map = await heights(view);
+    return terrain(view.shape ? reshape(map, view, view.shape) : map, view.edits);
+}
 
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(views);
 for (const name of names) {
@@ -125,7 +129,7 @@ for (const name of names) {
     const view = mountains[mountain];
     const [columns, rows] = size.map((length) => length / pitch);
     const perDot = SAMPLES / pitch;
-    const scene = render(await load(mountain), { ...view, lift: lift ?? view.lift }, {
+    const scene = render(await (loaded[mountain] ??= load(mountain)), { ...view, lift: lift ?? view.lift }, {
         columns: columns * SAMPLES,
         rows: rows * SAMPLES,
         focal: focal * perDot,
