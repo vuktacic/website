@@ -1,0 +1,51 @@
+/* No top value: the art keeps its natural place, right after the content, and --rise moves it up from there.
+   The ridge therefore clears the text at any size. .landing clips whatever runs off the screen. */
+.art {
+    --rise: 174px;
+    position: absolute;
+    z-index: -1;
+    right: round(min(0px, (100vw - 1440px) * 0.6), 1px);
+    width: 1920px;
+    height: 720px;
+    margin-top: calc(-1 * var(--rise));
+    pointer-events: none;
+    user-select: none;
+    background-image: url("/art/tantalus.png");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+}
+
+/* The files hold one pixel per dot, shown at 3px each. Rounding keeps every dot on whole screen pixels.
+   Lighten means the hover light can brighten a dot but never darken one. */
+.lamp {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    mix-blend-mode: lighten;
+}
+
+@media (max-width: 63.99rem) {
+    .art {
+        --rise: -8px;
+        right: 0;
+    }
+}
+
+/* mountain-art.tsx switches its light map at the same width. */
+@media (max-width: 39.99rem) {
+    .art {
+        --rise: 27px;
+        width: 600px;
+        height: 480px;
+        background-image: url("/art/tantalus-small.png");
+    }
+}
+
+/* These windows are too small to fit on one screen, so the page scrolls and goes without art. */
+@media (max-width: 21.99rem), (max-height: 33.99rem) {
+    .art {
+        display: none;
+    }
+}
