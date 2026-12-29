@@ -35,17 +35,3 @@ export function ProjectRow({ project, showYear = true, eager = false }: { projec
         </div>
     );
 }
-
-/** Picture first, text underneath. */
-export function ProjectCard({ project, eager = false }: { project: Project; eager?: boolean }) {
-    return (
-        <ProjectLink project={project} className="block">
-            <ProjectImage project={project} eager={eager} sizes="(min-width: 640px) 520px, calc(100vw - 48px)" />
-            <span className="mt-4 flex items-baseline justify-between gap-4">
-                <Title project={project} className="text-xl" />
-                <span className="shrink-0 text-sm text-zinc-500">{project.year}</span>
-            </span>
-            <span className="mt-1 block max-w-prose text-sm leading-relaxed text-zinc-300">{project.description}</span>
-        </ProjectLink>
-    );
-}
