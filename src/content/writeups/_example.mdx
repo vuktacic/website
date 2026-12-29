@@ -70,3 +70,24 @@ Add the demo to `src/components/demos/index.ts`, then place it by name. Give `sr
 
 {/* <Demo name="opcodes" caption="what to try" height={320} /> */}
 {/* <Demo src="https://example.com" caption="another page" height={480} /> */}
+
+## charts
+
+Give `<Chart>` a type and its data. The types are `line`, `scatter`, `trajectory`, `bar`, `stacked`, `histogram` and `compare`.
+
+<Chart
+    type="line"
+    caption="Battery voltage under load."
+    data={[{ name: "voltage", points: [[0, 12.6], [10, 12.12], [20, 11.87], [30, 11.42], [40, 10.05]] }]}
+    x={{ label: "time", unit: "min" }}
+    y={{ label: "voltage", unit: "V", domain: [9.5, 13] }}
+    notes={[{ y: 10.5, label: "cutoff", side: "left" }]}
+/>
+
+Bigger datasets go in `src/content/data/` as JSON. Import them at the top of the file with `import run from "../data/run.json";`, then pass `data={run}`.
+
+For anything custom, add a figure to `src/components/charts/figures/index.ts` and place it by name.
+
+{/* <Chart name="gps-reconstruction" caption="what it shows" height={460} /> */}
+
+{/* Every type and option: src/components/charts/README.md. To see them all, run `npm run dev` and open /charts. */}

@@ -16,6 +16,8 @@ This is a Next.js App Router site using React, TypeScript, Tailwind CSS, Anime.j
 
 Project writeups are MDX files at `src/content/writeups/<slug>.mdx`; `_example.mdx` there shows everything they support. Interactive demos live in `src/components/demos/`.
 
+Charts for writeups live in `src/components/charts/`; read the `README.md` there before adding or changing one. Datasets go in `src/content/data/`. `/charts` shows every type with made-up data. Pages named `page.dev.tsx`, like that one, exist in the dev server and in builds with `INTERNAL_PAGES=1`, never in the published site.
+
 Use the `@/` alias for imports from `src` (for example, `@/components/train`). Keep reusable visual pieces in `src/components`.
 
 ## Build, Test, and Development Commands
