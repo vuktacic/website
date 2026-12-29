@@ -1,0 +1,83 @@
+<Facts
+    terrain="Cypress Mountain · 1 m LiDAR"
+    physics="MuJoCo 500 Hz"
+    policy="KL-PPO + 4 m guard"
+    results="92 / 104 clear 30 s · 4.4% overrides · 8 / 8 viable Black Mtn"
+/>
+
+![Black Mountain descent](/projects/ski/descent.mp4 "Black Mountain descent")
+
+[Opening — introduce the final Black Mountain descent and ask how much of the steering the network actually handled.]
+
+## 1. Building a ski simulator
+
+### What counts as skiing like me?
+
+[Define the skier’s decisions and what can actually be measured from phone GPS.]
+
+### Rebuilding Cypress
+
+[Explain merging the 1 m LiDAR elevation, canopy, and trails. Credit Metro Vancouver, Canada OGL, and OSM.]
+
+![Cypress Mountain overview](/projects/ski/cypress-overview.webp "Cypress Mountain overview")
+![Cypress Bowl](/projects/ski/cypress-bowl.webp "Cypress Bowl")
+
+### Ski physics
+
+[Explain how steering and speed commands turn into motion through the coupled skis in MuJoCo.]
+
+## 2. Learning from my runs
+
+### From GPS tracks to demonstrations
+
+[Show one training example and link to [the GPS reconstruction article](/projects/ski-gps) for how gaps were filled.]
+
+### Behavioural cloning
+
+[Explain what the original network could see, what it predicted, and how often it acted.]
+
+### Who controls the skis?
+
+[Separate the network’s proposal, terrain screening, and backup controller.]
+
+## 3. Turning off the network
+
+### The 30-second test
+
+[Define a clear trial vs completion, and explain the 104 trials across 26 starts.]
+
+### What happens with zeroed weights?
+
+[Compare the original assisted skier (75/104, 5/12 BM) against zeroed weights (76/104, 7/12 BM).]
+
+### What did reconstruction buy us?
+
+[Compare measured-only (1,530 -> 75/104) vs reconstructed (3,718 -> 86/104) with assistance fixed, then remove assistance (19/104 pure NN).]
+
+## 4. Teaching the skier to recover
+
+### Seeing the terrain
+
+[Explain the 7 terrain rays (35 features), continuous 5 Hz steering, 1 s horizon, and mirrored examples (19 -> 56/104 pure NN).]
+
+### Learning from mistakes
+
+[Explain how imitation drifts off course and how PPO rewards recovery in simulation (56 -> 76/104 pure NN, 0 -> 8/8 viable BM).]
+
+### Staying close to my skiing
+
+[Compare training without vs with the KL penalty across all 3 seeds (kl=0.00: 60/84/88 vs kl=0.01: 76/84/76, 90.7/104 guarded).]
+
+## 5. Back on the mountain
+
+### Same launch, different skier
+
+[Compare the original run (77/438 overrides) and final run (2/544 overrides, both after reaching the base at 90.6 s).]
+
+### Where it still fails
+
+[Note that the filmed launch is a training-date start (validation is the 104 starts), and explain Strachan (0/12 zero-flag; guard stops early).]
+
+### Does it ski like me?
+
+[Compare speed, turn radius, and rhythm against your GPS, and note what GPS can’t measure.]

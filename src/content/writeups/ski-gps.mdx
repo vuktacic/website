@@ -1,0 +1,124 @@
+*This is a part of my RL skier*
+
+
+I've been using Slopes to track my skiing for the past few seasons. At some point over winter break, I decided it would be a fun project to take all that data and train a neural network to ski like me.
+
+## 1. What my phone recorded
+
+[Show how sampling intervals varied across 20 ski days (40.17 h -> 5.06 h continuous 1 Hz) and how a turn looks at 1 s vs 2 s spacing.]
+
+I had about 110 hours of recordings across 20 days and 3 seasons of skiing, of which roughly 40 hours were spent moving. However, looking at the timestamps there was a huge reliability problem.
+
+The median sampling interval was 2 seconds. At 50km/h, that's nearly 30 metres between consecutive GPS measurements. This grows even higher as I regular push into the 80+ range and occasionally above 100km/h, at which point that distance grows to over 55 metres. Depending on the terrain, I could be well into my next turn by the time my phone records another point.
+
+There were sections of my recordings where I had measurements every second, so I could just use those. However, filtering for 1 Hz data left me with only 5 hours of skiing. I'd be throwing away ~80% of my data.
+
+This is where I arrived at reconstructing what happened between measurements. I already had sections of higher frequency data, so I could artificially remove measurements and see how well certain methods performed.
+
+This ended up becoming a project in of itself.
+
+
+## 2. Interpolating through a turn
+
+Now, it's not the best practise to just throw a neural network at problems like a bull seeing red. Could I achieve what I wanted with interpolation?
+
+Slopes records my position, speed, and heading at each measurement. Given two measurements, I wanted to estimate the quantities between them.
+
+### Where did the speed go?
+
+[Show why averaging two velocity vectors creates artificial braking, and compare polar interpolation.]
+
+The obvious way to interpolate velocity is to convert both into vectors and take their average. However, let's say I'm skiing at 15m/s and make a 90° turn. Averaging the vectors tells us that I have a speed of 10.6m/s midway through the turn.
+
+I somehow lost and regained a third of my velocity in two seconds? This effect gets worse as my turns become tighter and tighter. The fix is to simply average magnitude and direction separately.
+
+Using this technique, we were able to establish a baseline. Median speed and heading error were 0.361m/s and 2.80°.
+
+### Estimating position
+
+Simple linear interpolation has the same problem. If I have two points, the most likely path between them is a straight line. However, that is not how skiing works.
+
+Slopes gives me the speed and direction at both points. I can use this to fit a cubic polynomial satisfying the four constraints, or in other words, use Hermite interpolation.
+
+Across 12,000+ artificial two-second gaps in the data, cubic interpolation achieved a median position error of 0.344m.
+
+Given this mathematical baseline, how much better could a neural net perform?
+
+## 3. Learning to reconstruct motion
+
+### Generating training examples
+
+The higher frequency sections of my recordings provided a good way to generate training examples. By selectively removing measurements, I could simulate the gaps found in the rest of my recordings and train a network to reconstruct them.
+
+To make the artificial data representative of what I wanted to reconstruct, I looked at the duration of gaps and the sampling intervals around them. I found that 15 combinations accounted for 99.2% of the gaps. I then removed measurements from my 1Hz data to recreate these patterns at the same frequencies they naturally occurred.
+
+One limitation is that I'm treating my original GPS measurements as 100% true, so any reconstruction error is relative to what my phone recorded.
+
+### Network architecture and objective
+
+I started with a relatively small multilayer perceptron (MLP) of 2x64 hidden layers and ReLU activations.
+
+The objective was to reconstruct position and velocity in a local cartesian coordinate system, giving four outputs: $x, y, v_x,$ & $v_y$
+
+One issue with directly minimizing the mean squared error is that position and velocity have different units and error distributions. In my case, velocity would have accounted for 81% of the initial loss.
+
+To give both quantities equal weight, I normalized their respective errros using the RMS errors of my interpolation baselines.
+
+### How much temporal context is useful?
+
+One advantage of reconstructing GPS data is that I have access to measurements from both before and after a turn.
+
+I was interested in seeing how much the network could benefit from knowing my states both leading into and coming out of a gap.
+
+I trained three configurations with zero, one, and two additional measurements on either side of the gap. Each net was evaluated on the same set of targets.
+
+
+;; insert chart
+
+The first pair of measurements captured 84% of the initial improvement. Adding a second pair reduced the loss by only 1%, while reducing the available coverage by 11%.
+
+Given this information I settled on one additional measurement on either side, giving our our network four GPS measurements to work with.
+
+### Learning residuals
+
+Given how well our cubic interpolation performed, I figured it may be worth teaching the network to predict errors instead of the overall trajectory. AKA residual learning.
+
+;; insert chart
+
+Across all 35 comparisons, residual learning consistently outperformed direct prediction. It also converged considerably faster.
+
+At this point, I had a network capable of reconstructing measurements with reasonably good accuracy. However, given that I intended to use this reconstruction to train another network, I was interested in knowing how much I could trust each prediction.
+
+### Network size
+
+Up until this point, I'd been using relatively small networks. I wanted to see how much performance I could gain by increasing both depth and width, as well as changing our input features. I ran a grid search across 36 configurations.
+
+;; insert chart showing hyperparamters + values
+
+;; insert heatmap of loss against depth and width + toggle for input features
+
+I retrained the three best-performing configurations across random seeds to account for variation between initializations.
+
+;; insert chart
+
+The differences were all within variation, so there was not a massive improvement here. I settled on a 2x128 network with elevation change, bringing the paramter count to 18,948.
+
+
+
+## 4. How confident is the model?
+
+### Checking the Gaussian predictions
+
+[Compare nominal vs observed coverage (87.5% at 95% nominal) and show a turn where the model was confidently wrong.]
+
+### Accounting for large errors
+
+[Explain the Student-t model and 5-seed ensemble (test NLL 1.94 -> 1.50, 95% coverage 87.5% -> 96.3%, top-20% risk share 70.9% -> 80.5%).]
+
+## 5. What improved on unseen ski days?
+
+[Compare position, velocity, and heading against the strongest baseline for each, including where simple cubic interpolation wins on position (0.174 m vs 0.267 m).]
+
+## 6. Which runs made it into training?
+
+[Compare speeds in dense 1 Hz windows (12.35 m/s) vs sparse 0.5 Hz windows (9.80 m/s), show how reconstruction changed the skier’s training data (1,530 -> 3,718), and link to [the skier article](/projects/ski).]

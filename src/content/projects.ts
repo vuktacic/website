@@ -22,6 +22,32 @@ export type Project = {
 
 export const projects: Project[] = [
     {
+        slug: "ski",
+        title: "autonomous virtual skier",
+        year: 2026,
+        tier: "case study",
+        card: "trained a 1,836-param skier policy on pocket gps and 1m lidar terrain",
+        description: "trained an autonomous virtual skier on Cypress Mountain from pocket gps recordings, 1m airborne lidar, and 500 Hz MuJoCo physics. 86/104 clear trials and 8/12 top-to-base Black Mountain descents",
+        image: "/previews/ski.webp",
+        alt: "Autonomous virtual skier carving down Cypress Mountain with obstacle ray fan and projected trajectory",
+        links: [
+            { label: "gps study", href: "/projects/ski-gps" },
+        ],
+    },
+    {
+        slug: "ski-gps",
+        title: "ski gps reconstruction",
+        year: 2026,
+        tier: "investigation",
+        card: "recovering missing seconds of ski turns with full-covariance neural nets",
+        description: "reconstructed 12,617 sparse ski gps gaps across 20 days using empirical mixed masking and 4D full-covariance neural networks. −41.4% locked test loss and +150% usable continuous coverage",
+        image: "/previews/ski-gps.webp",
+        alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
+        links: [
+            { label: "skier writeup", href: "/projects/ski" },
+        ],
+    },
+    {
         slug: "vcpu",
         title: "vcpu",
         year: 2026,
