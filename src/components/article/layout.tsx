@@ -1,59 +1,10 @@
 import type { Project } from "@/content/projects";
-import { headingId, sections as writeups, type Section, type Subsection } from "@/content/sections";
 import ProjectImage from "../project-image";
 import SiteHeader from "../site-header";
 import SmartLink from "../smart-link";
 import TextLink from "../text-link";
-import { SectionBlock } from "./blocks";
 import ChipLink from "./chip-link";
-import Contents from "./contents";
-
-/** Stand-in for text, so the column width and rhythm can be judged. */
-function Lines({ count }: { count: number }) {
-    return (
-        <div aria-hidden="true" className="space-y-3">
-            {Array.from({ length: count }, (_, index) => <div key={index} className="h-3 bg-zinc-900" style={{ width: index === count - 1 ? "55%" : "100%" }} />)}
-        </div>
-    );
-}
-
-function Slot({ label }: { label: string }) {
-    return <div className="flex h-20 items-center justify-center bg-zinc-900 text-sm text-zinc-500">{label}</div>;
-}
-
-function Body({ project, part }: { project: Project; part: Subsection }) {
-    return (
-        <>
-            {part.title === "resources"
-                ? <p className="flex flex-wrap gap-x-6 gap-y-2">{project.links.map((link) => <TextLink key={link.href} href={link.href}>{link.label}</TextLink>)}</p>
-                : <Lines count={4} />}
-            {part.blocks.map((block, index) => <SectionBlock key={index} block={block} />)}
-        </>
-    );
-}
-
-function Writeup({ project, sections }: { project: Project; sections: Section[] }) {
-    return (
-        <div className="mt-12 grid lg:grid-cols-[13rem_minmax(0,42rem)] lg:gap-x-12">
-            <Contents sections={sections} />
-            <div className="min-w-0">
-                <div className="grid gap-3 sm:grid-cols-2"><Slot label="role & team" /><Slot label="tools & timeline" /></div>
-                {sections.map((section) => (
-                    <section key={section.title} aria-labelledby={headingId(section.title)} className="mt-14">
-                        <h2 id={headingId(section.title)} className="mb-5 scroll-mt-8 text-2xl font-semibold">{section.title}</h2>
-                        <Body project={project} part={section} />
-                        {section.sub?.map((part) => (
-                            <section key={part.title} aria-labelledby={headingId(part.title)} className="mt-10">
-                                <h3 id={headingId(part.title)} className="mb-4 scroll-mt-8 text-lg font-semibold">{part.title}</h3>
-                                <Body project={project} part={part} />
-                            </section>
-                        ))}
-                    </section>
-                ))}
-            </div>
-        </div>
-    );
-}
+import Writeup from "./writeup";
 
 function Description({ project: { description, descriptionLink: link } }: { project: Project }) {
     if (!link) return description;
@@ -61,8 +12,6 @@ function Description({ project: { description, descriptionLink: link } }: { proj
 }
 
 export default function ArticleLayout({ project }: { project: Project }) {
-    const sections = writeups[project.slug];
-
     return (
         <>
             <SiteHeader />
@@ -79,7 +28,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
                         </header>
                         {project.slug === "vcpu" ? <ChipLink /> : <ProjectImage project={project} eager sizes="(min-width: 1280px) 624px, (min-width: 1024px) 55vw, calc(100vw - 48px)" />}
                     </div>
-                    {sections && <Writeup project={project} sections={sections} />}
+                    <Writeup slug={project.slug} />
                 </article>
             </main>
         </>

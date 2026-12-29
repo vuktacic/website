@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { headingId, type Section } from "@/content/sections";
+import { headingId, type Section } from "@/content/headings";
 
 function Entry({ title, active, onPick }: { title: string; active: boolean; onPick: (title: string) => void }) {
     return (
@@ -23,7 +23,7 @@ export default function Contents({ sections }: { sections: Section[] }) {
     };
 
     useEffect(() => {
-        const titles = sections.flatMap((section) => [section.title, ...(section.sub ?? []).map((part) => part.title)]);
+        const titles = sections.flatMap((section) => [section.title, ...section.sub]);
         const update = () => {
             if (picked.current) return;
             // Just below where a clicked heading lands.
@@ -50,9 +50,9 @@ export default function Contents({ sections }: { sections: Section[] }) {
                 {sections.map((section) => (
                     <li key={section.title}>
                         <Entry title={section.title} active={active === section.title} onPick={pick} />
-                        {section.sub && (
+                        {section.sub.length > 0 && (
                             <ol className="mt-1.5 space-y-1.5 pl-4 text-[0.8125rem] leading-snug">
-                                {section.sub.map((part) => <li key={part.title}><Entry title={part.title} active={active === part.title} onPick={pick} /></li>)}
+                                {section.sub.map((title) => <li key={title}><Entry title={title} active={active === title} onPick={pick} /></li>)}
                             </ol>
                         )}
                     </li>

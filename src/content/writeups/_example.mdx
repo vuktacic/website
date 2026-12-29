@@ -1,0 +1,59 @@
+{/*
+    How to write a writeup. This file is never published, but keep it: the build fails if this folder is empty.
+    Copy it to <slug>.mdx, using the project's slug from src/content/projects.ts. The page picks it up by name.
+    Text goes on the site exactly as written here.
+*/}
+
+<Facts role="your role" team="who else" tools="what you used" timeline="how long" />
+
+Text before the first heading is the opening. **Bold**, _italics_, `code` and [links](https://example.com) work.
+
+## a section
+
+Sections and subgroups fill in the contents list on the left.
+
+### a subgroup
+
+- a list
+- another point
+
+1. a numbered list
+2. another step
+
+> A quote.
+
+## `code` and tables
+
+```verilog
+module counter(input clk, output reg [7:0] q);
+    // comes out coloured
+    always @(posedge clk) q <= q + 8'd1;
+endmodule
+```
+
+| run | result |
+| --- | ---: |
+| first | 864 |
+| second | 748 |
+
+## pictures and clips
+
+Files go in `public/projects/<slug>/`. The text in quotes is the caption. A smaller copy ending in `-800` is used on phones if there is one.
+
+![what the picture shows](/previews/vdar.webp "one picture")
+
+Two with no blank line between them sit side by side.
+
+![first picture](/previews/trebuchet.webp "left")
+![second picture](/previews/cuber.webp "right")
+
+An `.mp4` loops silently. It needs a still with the same name, like `spin.mp4` and `spin.webp`.
+
+{/* ![what the clip shows](/projects/slug/spin.mp4 "a clip") */}
+
+## demos
+
+Add the demo to `src/components/demos/index.ts`, then place it by name. Give `src` instead of `name` to show another page.
+
+{/* <Demo name="opcodes" caption="what to try" height={320} /> */}
+{/* <Demo src="https://example.com" caption="another page" height={480} /> */}

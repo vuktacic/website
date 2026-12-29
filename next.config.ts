@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -7,4 +8,7 @@ const nextConfig: NextConfig = {
     devIndicators: false,
 };
 
-export default nextConfig;
+// Adds tables to Markdown. Turbopack needs plugins by name.
+const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm"] } });
+
+export default withMDX(nextConfig);

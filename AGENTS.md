@@ -14,6 +14,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 This is a Next.js App Router site using React, TypeScript, Tailwind CSS, Anime.js, and Lenis. Entry points live in `src/app/`: `page.tsx` composes the page, `layout.tsx` owns document metadata, and `globals.css` contains shared styles. Reusable UI lives in `src/components/`; SVG components are in `src/components/svg/`. Static images and icons belong in `public/` and use root-relative paths such as `/icons/github.svg`.
 
+Project writeups are MDX files at `src/content/writeups/<slug>.mdx`; `_example.mdx` there shows everything they support. Interactive demos live in `src/components/demos/`.
+
 Use the `@/` alias for imports from `src` (for example, `@/components/train`). Keep reusable visual pieces in `src/components`.
 
 ## Build, Test, and Development Commands
