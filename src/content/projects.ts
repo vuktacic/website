@@ -7,8 +7,12 @@ export type Project = {
     slug: string;
     title: string;
     year: number;
-    /** Vuk's own words. Do not reword. */
+    /** One line for the project list. Vuk's own words. Do not reword. */
+    card: string;
+    /** Full text for the project page. Vuk's own words. Do not reword. */
     description: string;
+    /** Links the end of the description. `label` must match its last words. */
+    descriptionLink?: ProjectLink;
     image: string;
     alt: string;
     video?: string;
@@ -22,13 +26,14 @@ export const projects: Project[] = [
         title: "vcpu",
         year: 2026,
         tier: "case study",
-        description: "designed an 8-bit cpu, currently in fabrication",
+        card: "designed an 8-bit cpu, currently in fabrication",
+        description: "designed an 8-bit cpu. it's being fabricated as part of a shuttle sponsored by DeepAI. 30k views on X",
+        descriptionLink: { label: "30k views on X", href: "https://x.com/vuktacic/status/2136548967819399526" },
         image: "/previews/vcpu.webp",
         alt: "3D view of the vcpu chip layout with its wires lit up",
         links: [
             { label: "simulator", href: "https://cpu.vuktacic.com" },
             { label: "github", href: "https://github.com/vuktacic/vcpu" },
-            { label: "post", href: "https://x.com/vuktacic/status/2136548967819399526" },
         ],
     },
     {
@@ -36,7 +41,8 @@ export const projects: Project[] = [
         title: "vdar",
         year: 2026,
         tier: "investigation",
-        description: "built a 3d lidar scanner & presented it to the head of NASA",
+        card: "built a 3d lidar scanner & presented it to the head of NASA",
+        description: "built a low-cost 3d lidar scanner from scratch. custom mechanisms, circuit board + point cloud visualizer. presented to jared isaacman, head of NASA. 170k combined views",
         image: "/previews/vdar.webp",
         alt: "Completed vdar scanner beside a point cloud it captured",
         links: [
@@ -49,7 +55,8 @@ export const projects: Project[] = [
         title: "shooter and feeder",
         year: 2026,
         tier: "case study",
-        description: "variable distance shooting via sysid characterization and camera localization",
+        card: "variable distance shooting via sysid characterization and camera localization",
+        description: "designed and built shooter and feeder for our frc robot. characterized flywheel via system identification for feedforward control. machined in house incl. custom rack & pinion. distance and angle control via camera localization",
         image: "/previews/shooter.webp",
         video: "/previews/shooter-motion.mp4",
         alt: "Shooter and feeder CAD beside a demonstration of the built mechanism",
@@ -60,7 +67,8 @@ export const projects: Project[] = [
         title: "creekside robotics",
         year: 2026,
         tier: "short",
-        description: "grew my frc team from 5 to 35 members and took it to #1 in the province",
+        card: "grew my frc team from 5 to 35 members and took it to #1 in the province",
+        description: "rebuilt my frc team from the ground up. scaled from 5 to 35 members, went from the bottom to #1 in the province, and worked on everything (cad, mechanical, electrical, software, business, outreach)",
         image: "/previews/frc.webp",
         alt: "Creekside Robotics team gathered around their competition robot",
         links: [{ label: "instagram", href: "https://www.instagram.com/byrnerobotics" }],
@@ -70,7 +78,8 @@ export const projects: Project[] = [
         title: "chessbot",
         year: 2026,
         tier: "case study",
-        description: "designed a chess-playing robot",
+        card: "designed a chess-playing robot",
+        description: "designed a chess-playing robot. under-board gantry system, compact 2-layer pcb, and aruco tag pipeline w/ opencv",
         image: "/previews/chessbot.webp",
         alt: "CAD of the chessbot board with its under-board gantry, motors, and electronics enclosure",
         links: [{ label: "github", href: "https://github.com/vuktacic/chessler" }],
@@ -80,7 +89,8 @@ export const projects: Project[] = [
         title: "wind tunnel",
         year: 2026,
         tier: "short",
-        description: "hacked together a wind tunnel in 48 hours for opensauce",
+        card: "hacked together a wind tunnel in 48 hours for opensauce",
+        description: "built a wind tunnel in 48 hours for open sauce. hacked together blowers and mosfet controllers with a smoke machine",
         image: "/previews/wind-tunnel.webp",
         alt: "Cardboard wind tunnel with an open test section, model airplane, and wired electronics",
         links: [],
@@ -90,7 +100,8 @@ export const projects: Project[] = [
         title: "trebuchet",
         year: 2026,
         tier: "short",
-        description: "built a 9ft trebuchet in 8 hours",
+        card: "built a 9ft trebuchet in 8 hours",
+        description: "9ft trebuchet built in eight hours. hotboxed ourselves in my friends garage while cutting the wood",
         image: "/previews/trebuchet.webp",
         alt: "Wooden trebuchet under construction in a garage beside the finished build in a park",
         links: [],
@@ -100,7 +111,8 @@ export const projects: Project[] = [
         title: "cuber",
         year: 2025,
         tier: "case study",
-        description: "built a cube solver for $125",
+        card: "built a cube solver for $125",
+        description: "built a rubik's cube solver under $125. automatic colour detection and solving via kociemba. sub-20 solve time",
         image: "/previews/cuber.webp",
         alt: "Built Cuber robot holding a Rubik's Cube beside its CAD assembly",
         links: [
@@ -113,7 +125,8 @@ export const projects: Project[] = [
         title: "bcydc",
         year: 2025,
         tier: "short",
-        description: "grew bc's high school tech community",
+        card: "grew bc's high school tech community",
+        description: "grew the largest high school developer community in bc to 500 members and organized the largest high school hackathons in bc with a local university",
         image: "/previews/bcydc.webp",
         alt: "Scrapyard Vancouver participants gathered together at their hackathon",
         links: [{ label: "website", href: "https://bcydc.ca" }],

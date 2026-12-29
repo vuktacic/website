@@ -26,7 +26,7 @@ export function ProjectRow({ project, showYear = true, eager = false }: { projec
                 <span className="hidden text-sm text-zinc-500 sm:block">{showYear && project.year}</span>
                 <ProjectLink project={project} className="block">
                     <Title project={project} className="text-lg" />
-                    <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300">{project.description}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300">{project.card}</span>
                 </ProjectLink>
             </div>
             <ProjectLink project={project} className="block" hidden>

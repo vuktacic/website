@@ -2,6 +2,7 @@ import type { Project } from "@/content/projects";
 import { headingId, sections as writeups, type Section, type Subsection } from "@/content/sections";
 import ProjectImage from "../project-image";
 import SiteHeader from "../site-header";
+import SmartLink from "../smart-link";
 import TextLink from "../text-link";
 import { SectionBlock } from "./blocks";
 import ChipLink from "./chip-link";
@@ -54,6 +55,11 @@ function Writeup({ project, sections }: { project: Project; sections: Section[] 
     );
 }
 
+function Description({ project: { description, descriptionLink: link } }: { project: Project }) {
+    if (!link) return description;
+    return <>{description.slice(0, -link.label.length)}<SmartLink href={link.href} className="underline underline-offset-2 transition-colors duration-300 hover:text-[#ffa1ad]">{link.label}</SmartLink></>;
+}
+
 export default function ArticleLayout({ project }: { project: Project }) {
     const sections = writeups[project.slug];
 
@@ -65,7 +71,7 @@ export default function ArticleLayout({ project }: { project: Project }) {
                     <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
                         <header>
                             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">{project.title}</h1>
-                            <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-zinc-300">{project.description}</p>
+                            <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-zinc-300"><Description project={project} /></p>
                             <p className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
                                 <span className="text-zinc-500">{project.year}</span>
                                 {project.links.map((link) => <TextLink key={link.href} href={link.href}>{link.label}</TextLink>)}
