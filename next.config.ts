@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     devIndicators: false,
 };
 
-// Adds tables to Markdown. Turbopack needs plugins by name.
-const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm"] } });
+// Adds tables and LaTeX to Markdown. Turbopack needs plugins by name.
+const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm", "remark-math"], rehypePlugins: ["rehype-katex"] } });
 
 export default withMDX(nextConfig);

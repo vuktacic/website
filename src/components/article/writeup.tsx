@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import "katex/dist/katex.min.css";
 import { readSections } from "@/content/headings";
 import Contents from "./contents";
 
