@@ -1,0 +1,148 @@
+import errors from "../data/examples/errors.json";
+import loss from "../data/examples/loss.json";
+import range from "../data/examples/range.json";
+
+{/*
+    Every chart type with made-up data. This file is never published. `npm run dev` shows it at /charts.
+    How the charts are built and extended is in src/components/charts/README.md.
+*/}
+
+All the numbers on this page are made up. They come from `scripts/chart-examples.mjs`.
+
+## lines
+
+### switching datasets
+
+<Chart
+    type="line"
+    caption="Training and validation loss. Without dropout, validation climbs again from about epoch 30."
+    states={loss}
+    x={{ label: "epoch" }}
+    y={{ label: "loss", domain: [0, 2.5] }}
+/>
+
+### notes
+
+<Chart
+    type="line"
+    caption="Battery voltage under load, with the cutoff it has to stay above."
+    data={[{ name: "voltage", points: [[0, 12.6], [5, 12.31], [10, 12.12], [15, 11.98], [20, 11.87], [25, 11.71], [30, 11.42], [35, 10.86], [40, 10.05]] }]}
+    x={{ label: "time", unit: "min" }}
+    y={{ label: "voltage", unit: "V", domain: [9.5, 13] }}
+    curve="smooth"
+    points
+    notes={[{ y: 10.5, label: "cutoff, 10.5 V", side: "left" }, { x: [25, 40], label: "motors at full power" }, { x: 20, y: 11.87, label: "load applied" }]}
+/>
+
+### area and toggles
+
+<Chart
+    type="line"
+    area
+    toggles
+    caption="Current drawn by each subsystem. Click a name to hide it."
+    data={[
+        { name: "drive", points: [[0, 4], [1, 38], [2, 61], [3, 47], [4, 44], [5, 52], [6, 30], [7, 12], [8, 5]] },
+        { name: "shooter", points: [[0, 2], [1, 6], [2, 18], [3, 42], [4, 39], [5, 21], [6, 9], [7, 4], [8, 2]] },
+        { name: "intake", points: [[0, 1], [1, 12], [2, 14], [3, 5], [4, 3], [5, 10], [6, 13], [7, 6], [8, 1]] },
+    ]}
+    x={{ label: "time", unit: "s" }}
+    y={{ label: "current", unit: "A" }}
+    curve="smooth"
+/>
+
+### one cursor on two plots
+
+<Chart name="example-motion" caption="A test run. Point at either plot to read both at the same moment." height={420} />
+
+## comparisons
+
+### rows
+
+<Chart
+    type="bar"
+    caption="Accuracy of five models on the same test set."
+    data={[
+        { name: "ours, distilled", value: 0.943, highlight: true },
+        { name: "resnet-50", value: 0.921 },
+        { name: "efficientnet-b0", value: 0.914 },
+        { name: "mobilenet v3", value: 0.887 },
+        { name: "linear probe", value: 0.742 },
+    ]}
+    value={{ format: ".1%", domain: [0, 1] }}
+    reference={{ value: 0.85, label: "target" }}
+/>
+
+### columns
+
+<Chart
+    type="bar"
+    vertical
+    caption="Solve time by method."
+    data={[{ name: "beginner", value: 41.2 }, { name: "cfop", value: 27.5 }, { name: "roux", value: 25.1 }, { name: "kociemba", value: 18.7, highlight: true }]}
+    value={{ unit: "s", format: ".1f" }}
+/>
+
+### parts of a whole
+
+<Chart
+    type="stacked"
+    caption="Where the time goes in one frame."
+    parts={["inference", "capture", "preprocess", "transfer"]}
+    data={[{ name: "raspberry pi", values: [61, 12, 18, 9] }, { name: "jetson nano", values: [24, 11, 9, 6] }, { name: "laptop", values: [8, 9, 3, 1.5] }]}
+    value={{ unit: "ms", format: ".3~g" }}
+/>
+
+### before and after
+
+<Chart
+    type="compare"
+    caption="Latency before and after quantisation."
+    names={["float32", "int8"]}
+    data={[{ name: "detector", before: 84, after: 31 }, { name: "tracker", before: 22, after: 15 }, { name: "depth", before: 61, after: 38 }, { name: "logging", before: 4, after: 6 }]}
+    value={{ unit: "ms", format: ".0f" }}
+/>
+
+## distributions
+
+### errors
+
+<Chart type="histogram" share caption="Range error before and after calibration, 1,400 readings each." data={errors} bins={36} x={{ label: "error", unit: "mm", format: ".0f" }} notes={[{ x: 0, label: "no error" }]} />
+
+<Chart type="histogram" caption="The calibrated readings on their own." data={[errors[1]]} bins={24} x={{ label: "error", unit: "mm", format: ".0f" }} />
+
+### measured against true
+
+<Chart
+    type="scatter"
+    caption="Measured distance against true distance. Readings spread out as the target moves away."
+    data={range}
+    x={{ label: "true distance", unit: "m", domain: [0, 8] }}
+    y={{ label: "measured", unit: "m", domain: [0, 9] }}
+    notes={[{ from: [0, 0], to: [8, 8], label: "perfect" }]}
+/>
+
+## paths
+
+### a drawn path
+
+<Chart
+    type="trajectory"
+    caption="A planned path and the one the robot drove."
+    data={[
+        { name: "planned", quiet: true, dash: true, points: [[0, 0], [1, 0.1], [2, 0.6], [3, 1.6], [4, 2.4], [5, 2.7], [6, 2.7], [7, 2.7]] },
+        { name: "driven", points: [[0, 0], [1.05, 0.02], [2.12, 0.42], [3.1, 1.38], [3.95, 2.35], [4.9, 2.86], [5.95, 2.79], [6.93, 2.66]] },
+    ]}
+    ends={["start", "goal"]}
+    x={{ label: "x", unit: "m" }}
+    y={{ label: "y", unit: "m" }}
+    height={300}
+/>
+
+### gps reconstruction
+
+<Chart name="example-gps" caption="A drive around the block. The estimate drifts while GPS is out, then recovers." alt="Map of a true path, scattered GPS readings and a filtered estimate that follows the true path" height={460} />
+
+## sampling
+
+<Chart name="example-sampling" caption="Sample too slowly and a 9 Hz signal looks like a slower one." height={320} />
