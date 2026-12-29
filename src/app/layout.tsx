@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Script from "next/script";
 import SmoothScroll from "@/components/smooth-scroll";
+import { share, siteShare } from "@/content/share";
 
 const switzer = localFont({
     src: "../../public/fonts/switzer/Switzer-Variable.woff2",
@@ -30,19 +31,8 @@ export const metadata: Metadata = {
         ],
     },
 
-    openGraph: {
-        title: 'Vuk',
-        description: 'UBC engineering student',
-        url: 'https://vuktacic.com',
-        siteName: 'Vuk Tacic',
-        images: [
-            {
-                url: 'https://vuktacic.com/og.png', // Must be an absolute URL
-                width: 2034,
-                height: 629,
-            },
-        ],
-    },
+    metadataBase: new URL('https://vuktacic.com'),
+    openGraph: share(siteShare),
 };
 
     export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {

@@ -48,5 +48,14 @@ export const views = {
     },
 };
 
+/** The picture shown when the site is shared. Drawn at full size on the page background, with no hover light. */
+export const share = {
+    size: [1200, 630],
+    focal: 2100,
+    summit: [700, 150],
+    fade: (x, y) => ramp(0, 0.35, x) * (1 - 0.8 * ramp(0.6, 1, y)),
+    background: "#09090b",
+};
+
 /** The hover light reaches the dark parts too, so it only fades at the edges of the image. */
 export const edges = (x, y) => ramp(0, 0.12, x) * (1 - ramp(0.8, 1, y));

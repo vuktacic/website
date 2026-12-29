@@ -2,7 +2,7 @@
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { clamp, render, smooth, terrain } from "./render.mjs";
-import { edges, mountain, output, pitch, views } from "./views.mjs";
+import { edges, mountain, output, pitch, share, views } from "./views.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const SAMPLES = 4;
@@ -106,8 +106,8 @@ async function heights({ file, step, scale }) {
 
 const at = terrain(await heights(mountain), mountain.edits);
 const perDot = SAMPLES / pitch;
-for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(views)) {
-    const { size, focal, summit, fade } = views[name];
+
+function draw({ size, focal, summit, fade }) {
     const [columns, rows] = size.map((length) => length / pitch);
     const scene = render(at, mountain, {
         columns: columns * SAMPLES,
@@ -118,7 +118,22 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     });
     const tone = tones(scene, mountain.valley, columns, rows);
     for (let k = 0; k < tone.length; k++) tone[k] = clamp(tone[k] * fade((k % columns) / columns, Math.floor(k / columns) / rows));
-    const art = await squares(tone, columns, rows).png({ compressionLevel: 9 }).toFile(here(`${output}/${name}.png`));
+    return { columns, rows, scene, art: squares(tone, columns, rows).png({ compressionLevel: 9 }) };
+}
+
+for (const name of process.argv.length > 2 ? process.argv.slice(2) : [...Object.keys(views), "share"]) {
+    if (name === "share") {
+        const { art } = draw(share);
+        const file = await sharp(await art.toBuffer())
+            .resize({ width: share.size[0], height: share.size[1], kernel: "nearest" })
+            .flatten({ background: share.background })
+            .png({ compressionLevel: 9, palette: true })
+            .toFile(here(`${output}/share.png`));
+        console.log(`share: ${file.width}x${file.height}, ${(file.size / 1024).toFixed(1)} KB`);
+        continue;
+    }
+    const { columns, rows, scene, art: picture } = draw(views[name]);
+    const art = await picture.toFile(here(`${output}/${name}.png`));
     const light = await surface(scene, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${name}-light.webp`));
     console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(light.size / 1024).toFixed(1)} KB`);
 }

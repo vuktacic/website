@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { ProjectRow } from "@/components/project-parts";
 import SiteHeader from "@/components/site-header";
 import { projects } from "@/content/projects";
+import { share, siteShare } from "@/content/share";
 
-export const metadata: Metadata = { title: "projects | Vuk Tacic" };
+export const metadata: Metadata = {
+    title: "projects | Vuk Tacic",
+    openGraph: share({ ...siteShare, title: "projects", path: "/projects" }),
+};
 
 const years = [...new Set(projects.map((project) => project.year))].sort((a, b) => b - a);
 
