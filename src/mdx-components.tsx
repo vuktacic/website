@@ -33,6 +33,8 @@ const components: MDXComponents = {
     p: Paragraph,
     a: ({ href = "", children }) => <SmartLink href={href} className="underline underline-offset-2 transition-colors duration-300 hover:text-[#ffa1ad]">{children}</SmartLink>,
     strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+    // Switzer ships without an italic, and the site turns off faked ones everywhere else.
+    em: ({ children }) => <em className="italic [font-synthesis:style]">{children}</em>,
     ul: ({ children }) => <ul className="mt-5 list-disc space-y-2 pl-5 leading-relaxed text-zinc-300 marker:text-zinc-500">{children}</ul>,
     ol: ({ children }) => <ol className="mt-5 list-decimal space-y-2 pl-5 leading-relaxed text-zinc-300 marker:text-zinc-500">{children}</ol>,
     blockquote: ({ children }) => <blockquote className="mt-6 border-l-2 border-zinc-700 pl-5">{children}</blockquote>,
@@ -40,8 +42,8 @@ const components: MDXComponents = {
     pre: Code,
     img: Figure,
     table: ({ children }) => <div className="mt-6 overflow-x-auto"><table className="w-full text-left text-sm text-zinc-300">{children}</table></div>,
-    th: ({ children, style }) => <th style={style} className="border-b border-zinc-700 py-2 pr-6 font-semibold text-white">{children}</th>,
-    td: ({ children, style }) => <td style={style} className="border-b border-zinc-800 py-2 pr-6 tabular-nums">{children}</td>,
+    th: ({ children, style }) => <th style={style} className="border-b border-zinc-700 py-2 pr-6 last:pr-0 font-semibold text-white">{children}</th>,
+    td: ({ children, style }) => <td style={style} className="border-b border-zinc-800 py-2 pr-6 last:pr-0 tabular-nums">{children}</td>,
     Demo,
     Facts,
 };
