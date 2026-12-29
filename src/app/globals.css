@@ -152,3 +152,9 @@ body {
         transition: none;
     }
 }
+
+/* Formulas in writeups. Ones wider than a phone scroll sideways on their own. */
+.katex-display {
+    overflow: auto hidden;
+    padding-block: 0.25rem;
+}

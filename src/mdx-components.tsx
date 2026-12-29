@@ -28,8 +28,8 @@ function Paragraph({ children }: { children?: ReactNode }) {
 
 /** How each piece of a writeup looks, and what it can use without importing. */
 const components: MDXComponents = {
-    h2: ({ children }) => <h2 id={headingId(textOf(children))} className="mt-14 mb-5 scroll-mt-8 text-2xl font-semibold first:mt-0">{children}</h2>,
-    h3: ({ children }) => <h3 id={headingId(textOf(children))} className="mt-10 mb-4 scroll-mt-8 text-lg font-semibold">{children}</h3>,
+    h2: ({ children }) => <h2 id={headingId(textOf(children))} className="mt-14 mb-5 scroll-mt-8 text-2xl text-white font-semibold first:mt-0">{children}</h2>,
+    h3: ({ children }) => <h3 id={headingId(textOf(children))} className="mt-10 mb-4 scroll-mt-8 text-lg text-white font-semibold">{children}</h3>,
     p: Paragraph,
     a: ({ href = "", children }) => <SmartLink href={href} className="underline underline-offset-2 transition-colors duration-300 hover:text-[#ffa1ad]">{children}</SmartLink>,
     strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,

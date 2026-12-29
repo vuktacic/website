@@ -14,7 +14,7 @@ export default async function Writeup({ slug }: { slug: string }) {
     return (
         <div className="mt-12 grid lg:grid-cols-[13rem_minmax(0,42rem)] lg:gap-x-12">
             <Contents sections={readSections(readFileSync(file, "utf8"))} />
-            <div className="min-w-0 *:first:mt-0"><Body /></div>
+            <div className="min-w-0 text-zinc-300 *:first:mt-0"><Body /></div>
         </div>
     );
 }
