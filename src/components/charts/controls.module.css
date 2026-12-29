@@ -1,0 +1,49 @@
+/* A hairline track with a square handle. The row is tall enough for a finger. */
+.range {
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(to right, #ffa1ad var(--at), #52525c var(--at));
+}
+
+.range::-moz-range-track {
+    height: 1px;
+    background: linear-gradient(to right, #ffa1ad var(--at), #52525c var(--at));
+}
+
+.range::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.625rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    background: #ffa1ad;
+}
+
+.range::-moz-range-thumb {
+    width: 0.625rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 0;
+    background: #ffa1ad;
+}
+
+.range:focus-visible {
+    outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid #ffa1ad;
+    outline-offset: 3px;
+}
+
+.range:focus-visible::-moz-range-thumb {
+    outline: 2px solid #ffa1ad;
+    outline-offset: 3px;
+}
