@@ -10,10 +10,14 @@
     margin-top: calc(-1 * var(--rise));
     pointer-events: none;
     user-select: none;
-    background-image: url("/art/tantalus.png");
+    background-image: var(--desktop);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     image-rendering: pixelated;
+}
+
+.art[data-artwork="black-tusk"] {
+    --rise: 114px;
 }
 
 /* The files hold one pixel per dot, shown at 3px each. Rounding keeps every dot on whole screen pixels.
@@ -31,15 +35,29 @@
         --rise: -8px;
         right: 0;
     }
+
+    .art[data-artwork="black-tusk"] {
+        --rise: -40px;
+    }
 }
 
 /* mountain-art.tsx switches its light map at the same width. */
 @media (max-width: 39.99rem) {
     .art {
-        --rise: 27px;
+        --rise: 6px;
         width: 600px;
         height: 480px;
-        background-image: url("/art/tantalus-small.png");
+        background-image: var(--phone);
+    }
+
+    .art[data-artwork="tantalus"] {
+        --rise: 27px;
+    }
+
+    .art[data-artwork="black-tusk"] {
+        /* Tuck the peak beside the email. Lower it as the gap narrows. */
+        --rise: round(clamp(30px, 50vw - 146px, 48px), 1px);
+        right: -96px;
     }
 }
 

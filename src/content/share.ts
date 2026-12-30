@@ -12,5 +12,5 @@ export const siteShare = {
     title: "Vuk",
     description: "UBC engineering student",
     path: "/",
-    image: { url: "/art/share.png", width: 1200, height: 630, alt: "Mount Tantalus drawn in pink dots" },
+    image: { url: "/art/share.png?v=black-tusk", width: 1200, height: 630, alt: "Black Tusk drawn in pink dots" },
 };

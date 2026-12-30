@@ -48,14 +48,43 @@ export const views = {
     },
 };
 
-/** The picture shown when the site is shared. Drawn at full size on the page background, with no hover light. */
-export const share = {
-    size: [1200, 630],
-    focal: 2100,
-    summit: [700, 150],
-    fade: (x, y) => ramp(0, 0.35, x) * (1 - 0.8 * ramp(0.6, 1, y)),
-    background: "#09090b",
+// Leave a longer trail of dots low on the slope, below the bright snow on the left peak.
+// Apply this before dithering so the original colours and dot pitch survive the fade.
+const leftShoulder = (x, y) => ramp(0.43 - 0.07 * ramp(0.42, 0.7, y), 0.65, x) ** 1.6;
+const desktopFade = (x, y) => ramp(0.08, 0.5, x) * (1 - 0.7 * ramp(0.6, 1, y));
+
+/** Crops of the edited photo in black-tusk.mjs. zoom is photo pixels per dot. */
+export const photos = {
+    "black-tusk": {
+        size: [1920, 720],
+        zoom: 2.1,
+        summit: [1584, 24],
+        fade: (x, y) => desktopFade(x, y) * leftShoulder(x, y),
+        lightFade: (x, y) => edges(x, y) * leftShoulder(x, y),
+    },
+    "black-tusk-small": {
+        size: [600, 480],
+        zoom: 3.3,
+        summit: [426, 24],
+        fade: (x, y) => ramp(0, 0.35, x) * (1 - 0.85 * ramp(0.5, 0.9, y)),
+    },
 };
 
 /** The hover light reaches the dark parts too, so it only fades at the edges of the image. */
 export const edges = (x, y) => ramp(0, 0.12, x) * (1 - ramp(0.8, 1, y));
+
+/** The same framing for all lighting studies. A tighter crop increases the summit's size by 15%. */
+const studies = ["planes", "relief", "engraving"];
+for (const study of studies) {
+    for (const suffix of ["", "-small"]) {
+        const base = photos[`black-tusk${suffix}`];
+        photos[study + suffix] = {
+            size: base.size,
+            fade: suffix ? base.fade : desktopFade,
+            study,
+            map: `study${suffix}`,
+            zoom: base.zoom / 1.15,
+            summit: suffix ? [426, 24] : [1560, 45],
+        };
+    }
+}
