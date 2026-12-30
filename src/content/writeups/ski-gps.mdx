@@ -10,8 +10,8 @@ The median time between GPS measurements was two seconds. At 50 km/h, I'd travel
 
 <Chart
     name="gps-downsampling"
-    caption="Simulated downsampling of one real 1 Hz turn in local metres (equal axes). Dropping every other point cuts straight across the carve."
-    height={360}
+    caption="Skip one point on this turn and the straight line misses it by 3.3 m."
+    height={190}
 />
 
 I could've stuck to sections where my phone recorded a point every second. That left me with just over five hours of continuous 1 Hz data. I'd be throwing away 87% of my skiing.
@@ -34,7 +34,7 @@ I somehow lost and regained almost a third of my speed in two seconds?
 
 <Chart
     name="gps-velocity-chord"
-    caption="Drag the second velocity arrow or move the slider from 0° to 180°. Averaging the vectors cuts inside the 15 m/s circle; polar interpolation keeps the midpoint on it."
+    caption="Change the angle. Both speeds stay at 15 m/s, but their vector average drops."
     height={410}
 />
 
@@ -60,13 +60,7 @@ $$
 + \frac{T}{8}(\mathbf{v}_0 - \mathbf{v}_1)
 $$
 
-The first term is the midpoint of the straight line. The second moves it based on how my velocity changed through the turn.
-
-<Chart
-    name="gps-hermite"
-    caption="One masked two-second turn and one straight segment at identical scale. Endpoint velocities bend the Hermite curve away from the dashed chord toward the hidden phone measurement."
-    height={350}
-/>
+The first term puts me halfway along the straight line. The second uses the change in velocity to move that estimate towards the outside of the turn. On the turn at the top of this page, that took the error from 3.3 m to 14 cm.
 
 Across 12,649 artificial two-second gaps in the training data, this reduced the median position error from 0.714 m to 0.344 m.
 
@@ -78,15 +72,9 @@ How much better could a neural network do?
 
 I split the recordings by ski day, setting aside 14 days for training, three for validation and three for testing. That way, overlapping sections of the same run couldn't end up in different splits.
 
-For each gap in the training data, I looked at its duration and the time between measurements immediately before and after it. Just 15 combinations covered 99.2% of the eligible gaps.
+I measured the gaps between GPS points and recreated them by deleting samples from my 1 Hz recordings. For example, to simulate a phone recording every two seconds, I hid every other point and trained the network to predict the missing ones.
 
-I recreated those patterns by removing points from my 1 Hz recordings. A pattern that occurred twice as often in my recordings also showed up twice as often in training.
-
-<Chart
-    name="gps-training-example"
-    caption="How a 1 Hz stretch is masked into a 2–2–2 or 2–3–2 training example. Dimmed seconds are hidden from the network; select Show answer to reveal the recorded target."
-    height={190}
-/>
+I used 15 timing patterns covering 99.2% of eligible gaps, in proportion to how often they occurred.
 
 One limitation here is that I'm measuring how closely I can reproduce what my phone recorded. I don't have an independent measurement of where I actually was.
 
@@ -153,35 +141,25 @@ I settled on four measurements in total, taking the two endpoints of the gap plu
 
 ### Network size
 
-I tried 36 combinations of network depth, width and input features. I also wanted to see whether knowing how much elevation I'd lost between measurements helped.
+I trained 36 networks, varying the number of layers, the neurons per layer and what the network knew about the slope.
 
 <Chart
     name="gps-grid-sweep"
-    caption="Top: single-seed (2026) validation loss across depth, width and input features on a fixed colour scale. Bottom: all five seed scores and means for the top three finalists."
-    height={420}
+    caption="One training run per configuration. The same colour scale applies to all 36."
+    height={440}
 />
 
-I trained the three best configurations four more times each, changing the random seed each time. The network that came first on the initial run was third when I averaged all five runs.
-
-The differences between the finalists were small compared with the variation between runs. I went with the lowest average loss, which came from two hidden layers of 128 neurons each, with elevation change included as an input. That model had 18,948 parameters.
+The first run favoured three layers of 64 neurons using motion alone. I retrained the top three configurations four more times each. Across five runs, two layers of 128 neurons with elevation change edged ahead. The differences were small, so I went with the lowest average loss.
 
 ## 4. How confident is the model?
 
-If I get my heading wrong halfway through a turn, I could end up teaching my skier to make a turn I never made. I wanted a way to flag those predictions before they made it into the training data.
+An error in heading can turn a straight stretch into a turn I never made. I wanted to catch those mistakes before training the skier.
 
-I trained a second set of networks to estimate both the missing measurement and how uncertain each prediction was. I modelled the four outputs together as a multivariate Gaussian and trained the networks using negative log-likelihood. That way, a confident mistake cost the network more than a mistake it had flagged as uncertain.
+I trained a second set of networks to predict both motion and uncertainty using a multivariate Gaussian. The model I used had three hidden layers of 128 neurons. From its velocity predictions I could estimate the uncertainty in my heading.
 
-The model I used to reconstruct my runs had three hidden layers of 128 neurons each. I used its uncertainty in velocity to estimate how far off my heading might be.
+How well did that flag mistakes? **The least confident 20% of predictions contained 70.9% of all heading errors over 10°.**
 
-<Chart
-    name="gps-risk-capture"
-    caption="Ranking check on held-out test days: 70.9% of all heading errors above 10° fell inside the highest-risk fifth of predictions. Training used a separate fixed 10° uncertainty cutoff, not a 20% archive rejection."
-    height={100}
-/>
-
-I ranked the predictions by how uncertain the model was about my heading. The least confident 20% accounted for 70.9% of all heading errors greater than 10°.
-
-For the skier, I used a fixed cutoff. I excluded any reconstruction with an estimated heading uncertainty above 10° and kept training examples from crossing those gaps.
+For training, I discarded any reconstruction with more than 10° of estimated heading uncertainty. I also skipped any training example that crossed one of those gaps.
 
 ## 5. Results
 
