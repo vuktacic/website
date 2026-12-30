@@ -8,37 +8,19 @@ import { accent, surface } from "../tokens";
 
 type Point = [number, number];
 
-// Real 1 Hz validation clips from replay.json (clip/gap 0/7, 2/4, 2/6).
-// Translated and rotated in metres so the gap endpoints are level.
-// Only the middle sample is hidden. Nearby samples give a lead-in and exit.
-const turns: Point[][] = [
-    [[-30.05,-18.89], [-21.51,-8.60], [-11.42,0], [0.33,2.70], [11.42,0], [19.47,-7.51], [25.28,-17.61]],
-    [[-34.49,14.49], [-25.70,6.65], [-14.68,0], [-0.48,-2.35], [14.68,0], [28.25,7.86], [41.04,15.60]],
-    [[-40.82,-14.25], [-26.87,-7.08], [-13.71,0], [-0.51,2.50], [13.71,0], [26.88,0.36], [37.18,6.19]],
-];
-const arrows: Record<string, Point> = {
-    ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,1], ArrowDown: [0,-1],
-};
-
-const modes = ["Replay", "Your guess", "Geometry", "Results"] as const;
+const modes = ["Zoom", "Follow", "Speed", "Recovery"] as const;
 type Mode = (typeof modes)[number];
 
 export default function GpsDownsamplingFigure() {
-    const [mode, setMode] = useState<Mode>("Replay");
-    const [index, setIndex] = useState(0);
+    const [mode, setMode] = useState<Mode>("Zoom");
     return (
         <div className="text-sm text-zinc-300 tabular-nums">
             <Controls>
-                <Choice label="Opening figure" options={modes} value={mode} onChange={value => { setMode(value); setIndex(0); }} />
+                <Choice label="Replay view" options={modes} value={mode} onChange={setMode} />
             </Controls>
             <Sized>
-                {width => {
-                    if (mode === "Replay") return <Replay width={width} />;
-                    if (mode === "Geometry") return <Geometry width={width} />;
-                    if (mode === "Results") return <Results width={width} />;
-                    return <Turn key={index} width={width} index={index}
-                        next={() => setIndex((index + 1) % turns.length)} />;
-                }}
+                {width => mode === "Zoom" ? <Replay width={width} /> :
+                    <Detail key={mode} width={width} mode={mode} />}
             </Sized>
         </div>
     );
@@ -153,184 +135,190 @@ function Replay({ width }: { width: number }) {
         </div>
     );
 }
-function Turn({ width, index, next }: { width: number; index: number; next: () => void }) {
-    const [guess, setGuess] = useState<Point | null>(null);
-    const [shown, setShown] = useState(false);
-    const points = turns[(index + 1) % turns.length];
-    const [tx, ty] = points[3];
-    const half = points[4][0];
-    const scale = Math.min((width - 24) / (half * 3.7), 15);
-    const h = Math.round(114 + scale * 20);
-    const x = (v: number) => width / 2 + v * scale;
-    const y = (v: number) => h / 2 - v * scale;
-    const place = (a: number, b: number) => {
-        if (!shown) setGuess([Math.max(-half, Math.min(half, a)), Math.max(-11, Math.min(11, b))]);
-    };
-    const [gx, gy] = guess ?? [0,0];
-    const error = Math.hypot(gx-tx, gy-ty);
-    const line = Math.hypot(tx, ty);
-    const path = (ps: Point[]) => ps.map(([a,b]) => x(a) + "," + y(b)).join(" ");
-    return (
-        <div className="text-sm text-zinc-300 tabular-nums">
-            <div className="flex items-center justify-between gap-2">
-                <span>{shown ? "Where my phone put me" : "Where was I at 1 second?"}</span>
-                <span className="text-xs text-zinc-400">{index + 1} / {turns.length}</span>
-            </div>
-            <svg width={width} height={h} role="group" tabIndex={shown ? -1 : 0}
-                aria-label="Missing GPS point. Click to place a guess or use arrow keys to adjust it by half a metre. Press Enter to reveal."
-                className="my-2 rounded focus-visible:outline focus-visible:outline-pink-300"
-                style={{ cursor: shown ? "default" : "crosshair" }}
-                onKeyDown={e => {
-                    if (shown) return;
-                    if (e.key === "Enter") { e.preventDefault(); setShown(true); return; }
-                    const delta = arrows[e.key];
-                    if (delta) { e.preventDefault(); place(gx + delta[0]/2, gy + delta[1]/2); }
-                }}
-                onClick={e => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    place((e.clientX-rect.left-width/2)/scale, (h/2-e.clientY+rect.top)/scale);
-                }}>
-                <defs>
-                    <pattern id="gps-turn-grid" width={scale*5} height={scale*5} patternUnits="userSpaceOnUse" x={x(0)} y={y(0)}>
-                        <path d={`M0 ${scale*5}V0H${scale*5}`} fill="none" stroke="#27272a" />
-                    </pattern>
-                </defs>
-                <rect width={width} height={h} fill="url(#gps-turn-grid)" />
-                <line x1={x(-half)} x2={x(half)} y1={y(0)} y2={y(0)} stroke="#a1a1aa" strokeDasharray="4 5" />
-                {[points.slice(0,3), points.slice(4)].map((ps,i) => (
-                    <g key={i}>
-                        <polyline points={path(ps)} fill="none" stroke="#e4e4e7" strokeWidth={2} />
-                        {ps.map(([a,b]) => <circle key={a} cx={x(a)} cy={y(b)} r={b===0 ? 5 : 3} fill="white" />)}
-                        <text x={x(i ? half : -half)} y={y(0)+(ty>0 ? -15 : 24)} fill="#fafafa" fontSize={13} textAnchor="middle">{i*2} s</text>
-                    </g>
-                ))}
-                {guess && <polyline points={path([points[2],guess,points[4]])} fill="none" stroke="#7dd3fc" strokeWidth={1.5} strokeDasharray="5 3" />}
-                {shown && <g>
-                    <polyline points={path(points.slice(2,5))} fill="none" stroke={accent} strokeWidth={2.5} />
-                    <circle cx={x(tx)} cy={y(ty)} r={5} fill={accent} />
-                    <text x={x(tx)} y={y(ty)+(ty>0 ? -16 : 24)} fill={accent} fontSize={13} textAnchor="middle" stroke={surface} strokeWidth={4} paintOrder="stroke">GPS · 1 s</text>
-                </g>}
-                {guess && <circle cx={x(gx)} cy={y(gy)} r={8} stroke="#7dd3fc" strokeWidth={2} fill="none" />}
-                <path d={`M${x(-2.5)} ${h-21}v4h${5*scale}v-4`} fill="none" stroke="#a1a1aa" />
-                <text x={x(0)} textAnchor="middle" y={h-4} fill="#a1a1aa" fontSize={11}>5 m</text>
-            </svg>
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div aria-live="polite" className="flex flex-wrap gap-x-4 gap-y-1">
-                    {shown ? <>
-                        {guess && <span style={{color:"#7dd3fc"}}>Your error {error.toFixed(1)} m</span>}
-                        <span>Straight line {line.toFixed(1)} m off</span>
-                    </> : <span>{guess ? "Tap again to adjust." : "Tap the gap to place your guess."}</span>}
-                </div>
-                <button type="button" onClick={shown ? next : () => setShown(true)}
-                    className="cursor-pointer border-b border-pink-300 py-2 text-pink-300">
-                    {shown ? (index === turns.length - 1 ? "Start over" : "Next turn →") : "Reveal GPS"}
-                </button>
-            </div>
-        </div>
-    );
+const blue = "#7dd3fc";
+const grey = "#a1a1aa";
+const stroke = (points: Point[]) => points.map(p => p.join(",")).join(" ");
+function between(a: Point, b: Point, t: number): Point {
+    return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
 }
 
-function Geometry({ width }: { width: number }) {
-    const [degrees, setDegrees] = useState(90);
-    const half = degrees * Math.PI / 360;
-    // Constant 15 m/s for two seconds along a circular arc.
-    const radius = 15 / half;
-    const offset = radius * (1 - Math.cos(half));
-    const scale = (width-60)/30;
-    const cx = width/2;
-    const cy = 54 + scale*offset;
-    const edge = radius*Math.sin(half)*scale;
-    const height = Math.ceil(60 + scale*9.6 + 56);
-    return (
-        <>
-            <div className="flex flex-wrap justify-between gap-2">
-                <span>Two seconds at 15 m/s</span>
-                <span style={{ color: accent }}>{offset.toFixed(1)} m error</span>
-            </div>
-            <svg width={width} height={height} role="img" aria-label="A circular turn compared to the straight line between two observations.">
-                <line x1={cx-edge} x2={cx+edge} y1={cy} y2={cy} stroke="#a1a1aa" strokeDasharray="5 4" />
-                <path d={`M${cx-edge} ${cy} A${radius*scale} ${radius*scale} 0 0 1 ${cx+edge} ${cy}`} fill="none" stroke={accent} strokeWidth={2.5} />
-                <line x1={cx} y1={54} x2={cx} y2={cy} stroke={accent} />
-                <g fill="#fafafa" fontSize={12} textAnchor="middle">
-                    {[-1,1].map(side => <g key={side}>
-                        <circle cx={cx+side*edge} cy={cy} r={4}/>
-                        <text x={cx+side*edge} y={cy+22}>{side+1} s</text>
-                    </g>)}
-                    <circle cx={cx} cy={cy} r={4} stroke="white" fill={surface}/>
-                    <circle cx={cx} cy={54} r={5} fill={accent}/>
-                    <text x={cx} y={36} fill={accent}>Actual turn · 1 s</text>
-                    <text x={cx} y={cy+42}>Straight-line estimate</text>
-                </g>
-            </svg>
-            <Slider label="Turn angle" min={5} max={180} step={1} value={degrees} onChange={setDegrees} format={n => n+"°"} />
-            <p className="mt-3 text-xs text-zinc-400">An idealized circular turn. Tighten it to see how much of the corner gets cut.</p>
-        </>
-    );
-}
+type Frame = { width: number; height: number; at: number };
+const views = {
+    Follow: { name: "One second vs. two seconds", draw: Follow, duration: 10500 },
+    Speed: { name: "Speed through the turn", draw: Speed, duration: 8200 },
+    Recovery: { name: "Filling in the missing second", draw: Recovery, duration: 9000 },
+};
 
-const metrics = [
-    ["Heading", 2.700, 1.805, "°"],
-    ["Velocity", 0.824, 0.591, " m/s"],
-    ["Position", 0.174, 0.282, " m"],
-] as const;
-
-function Results({ width }: { width: number }) {
-    const { ref, at, control } = useTimeline(5300);
-    // Clip 0, gap 7. Show the final metre around the omitted point.
-    // The clip includes the first direct model, not the deployed Gaussian.
-    const x = width/2;
-    const y = 66;
-    const dots = [
-        { name: "Phone", dx: 0, dy: 0, color: "#fafafa" },
-        { name: "Cubic", dx: -0.051, dy: -0.487, color: "#a1a1aa" },
-        { name: "Early network", dx: 0.092, dy: 0.125, color: accent },
-    ];
+function Detail({ width, mode }: { width: number; mode: keyof typeof views }) {
+    const { name, draw: Draw, duration } = views[mode];
+    const { ref, at, control, seek } = useTimeline(duration);
+    const height = width < 500 ? 280 : 340;
     return (
         <div ref={ref}>
-            <div className="flex items-center justify-between">
-                <span>Which method got closer?</span>{control}
+            <div className="flex items-center justify-between gap-2">
+                <span>{name}</span>
+                {control}
             </div>
-            <svg width={width} height={162} role="img" aria-label="One hidden GPS point. Cubic interpolation missed by 49 centimetres and an early network by 16 centimetres.">
-                {[.25,.5].map(r => <circle key={r} cx={x} cy={y} r={r*120} stroke="#3f3f46" fill="none" strokeDasharray="3 3"/>)}
-                {dots.map(({name, dx, dy, color},i) => {
-                    const px = x + 120*dx;
-                    const py = y - 120*dy;
-                    const side = i === 2 ? 1 : -1;
-                    const labelY = i === 2 ? py-17 : py;
-                    const labelX = x + side * 37;
-                    return (
-                        <g key={name} opacity={i === 0 ? 1 : smooth((at - i*.13)*9)} fill={color} fontSize={12}>
-                            {i > 0 && <line x1={x} y1={y} x2={px} y2={py} stroke={color} />}
-                            <circle cx={px} cy={py} r={4.5} />
-                            <path d={`M${px} ${py} L${labelX-side*6} ${labelY}`} stroke={color} fill="none" />
-                            <text x={labelX} y={labelY+4} textAnchor={side === 1 ? "start" : "end"}>
-                                {name}
-                                {i > 0 && <tspan x={labelX} dy={16}>{Math.round(100*Math.hypot(dx,dy))} cm off</tspan>}
-                            </text>
-                        </g>
-                    );
-                })}
-            </svg>
-            <p className="text-xs text-zinc-400">That was one turn. Here’s how the final model did across three test days.</p>
-            {metrics.map(([name, baseline, network, unit],i) => (
-                <div key={name} className="my-5">
-                    <div className="mb-2 flex justify-between gap-2">
-                        <span>{name} error</span>
-                        <span className="text-xs text-zinc-400">{Math.abs(Math.round(100*(network/baseline-1)))}% {network < baseline ? "lower" : "higher"} with ML</span>
-                    </div>
-                    {[baseline, network].map((value,j) => (
-                        <div key={j} className="flex items-center gap-2 py-1 text-xs">
-                            <span style={{width: 80}}>{j ? "Network" : "Interpolation"}</span>
-                            <div className="flex-1 bg-zinc-900">
-                                <div style={{height: 7, backgroundColor: j ? accent : "#a1a1aa",
-                                    width: (100*value/Math.max(baseline,network)*smooth(at*6.2-2.5-i-j*.55))+"%"}} />
-                            </div>
-                            <span style={{width: 74, textAlign: "right"}}>{value.toFixed(3)}{unit}</span>
-                        </div>
-                    ))}
-                </div>
-            ))}
-            <p className="text-xs text-zinc-400">Median error. Shorter bars win within each pair.</p>
+            <Draw at={at} width={width} height={height} />
+            <Slider label="Replay" min={0} max={100} step={1} value={Math.round(at*100)}
+                onChange={n => seek(n/100)} format={n => n+"%"} />
         </div>
+    );
+}
+
+// Rotate the 14–16 s chord onto the x-axis. This keeps the same scale
+// in both directions, including while the camera moves.
+const origin = between(track[14], track[16], .5);
+const theta = Math.atan2(track[16][1]-track[14][1],track[16][0]-track[14][0]);
+const local = track.map(([x,y]): Point => [
+    (x-origin[0])*Math.cos(theta)+(y-origin[1])*Math.sin(theta),
+    (y-origin[1])*Math.cos(theta)-(x-origin[0])*Math.sin(theta),
+]);
+
+function Follow({ at, width, height }: Frame) {
+    // Ease into the apex and pause on the missing fix, then pull back.
+    const t = 8 + 7 * (1 - (1-Math.min(at/.82,1))**1.5);
+    const n = Math.floor(t);
+    const actual = between(local[n], local[n+1], t-n);
+    const i = n - n%2;
+    const estimate = between(local[i], local[i+2], (t-i)/2);
+    const distance = Math.hypot(estimate[0]-actual[0],estimate[1]-actual[1]);
+    const end = smooth((at-.84)/.16);
+    const scale = Math.min(width/(39+22*end), (height-80)/29);
+    const center = between(actual, [0,-5], end);
+    const map = ([x,y]: Point): Point => [
+        width/2+(x-center[0])*scale, height*.46-(y-center[1])*scale,
+    ];
+    const points = local.slice(4,23).map(map);
+    const [ax,ay] = map(actual);
+    const [ex,ey] = map(estimate);
+    return (
+        <svg width={width} height={height} role="img" aria-label="Following the one-second GPS track and a straight line through every other point. At 15 seconds the two paths are 2.7 metres apart.">
+            <defs>
+                <clipPath id="follow-window"><rect y={34} width={width} height={height-86} /></clipPath>
+            </defs>
+            <g fontSize={12}>
+                <text x={2} y={21} fill={accent}>● 1 s GPS</text>
+                <text x={85} y={21} fill={blue}>○ 2 s estimate</text>
+                <text x={width-2} y={21} fill="white" textAnchor="end">{t.toFixed(1)} s</text>
+            </g>
+            <g clipPath="url(#follow-window)">
+                <polyline points={stroke(points)} fill="none" stroke={accent} strokeWidth={2.3}/>
+                <polyline points={stroke(points.filter((_,j) => j%2 === 0))} fill="none" stroke={blue} strokeDasharray="5 4" strokeWidth={1.6}/>
+                {points.map(([x,y],j) => <circle key={j} cx={x} cy={y} r={j%2 ? 3 : 4} fill={j%2 ? accent : "white"}/>)}
+                <line x1={ax} y1={ay} x2={ex} y2={ey} stroke="white" />
+                <circle cx={ax} cy={ay} r={13} fill={accent} opacity={.16}/>
+                <circle cx={ax} cy={ay} r={5} fill={accent}/>
+                <circle cx={ex} cy={ey} r={7} stroke={blue} fill="none" strokeWidth={2}/>
+            </g>
+            <text x={width/2} y={height-18} textAnchor="middle" fill="#eee" fontSize={14}>{distance.toFixed(1)} m apart</text>
+        </svg>
+    );
+}
+
+// Measured velocities from validation clip 0. Hold out 15 s between
+// 13 s and 17 s to isolate the effect of vector averaging.
+const velocities: Point[] = [[13.12583,-2.52764],[7.57228,-8.49894],[-3.35212,-10.01842]];
+const average = between(velocities[0], velocities[2], .5);
+
+function Speed({ at, width, height }: Frame) {
+    const x = width/2;
+    const y = height*.44;
+    const scale = Math.min((width-86)/27, (height-102)/26);
+    const map = ([a,b]: Point): Point => [x+a*scale, y-b*scale];
+    const a = map(velocities[0]), b = map(velocities[2]);
+    const actual = map(velocities[1]), avg = map(average);
+    const shown = smooth((at-.58)/.23);
+    const rays = [
+        { to:a, col:grey, f:smooth(at/.16), label:"13 s", dy:-12 },
+        { to:b, col:grey, f:smooth((at-.14)/.16), label:"17 s", dy:19 },
+        { to:avg, col:blue, f:smooth((at-.32)/.2), label:"", dy:0 },
+        { to:actual, col:accent, f:shown, label:"15 s", dy:21 },
+    ];
+    return (
+        <svg width={width} height={height} role="img" aria-label="Averaging the recorded velocity vectors at 13 and 17 seconds gives 8.0 metres per second. GPS recorded 11.4 metres per second at 15 seconds.">
+            <g fill="none" stroke="#303036">
+                {[5,10,15].map(r => <circle key={r} cx={x} cy={y} r={r*scale}/>)}
+                <path d={`M${x-15*scale} ${y}h${30*scale} M${x} ${y-15*scale}v${30*scale}`} />
+            </g>
+            <text x={x} y={24} textAnchor="middle" fill="#d4d4d8" fontSize={12}>
+                {at<.32 ? "Two recorded velocities" : at<.58 ? "Average the arrows" : "The average underestimated my speed"}
+            </text>
+            <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={grey} strokeDasharray="4 4" opacity={rays[2].f}/>
+            {rays.map(({to,col,f,label,dy},j) => {
+                const angle = Math.atan2(to[1]-y,to[0]-x)*180/Math.PI;
+                const length = Math.hypot(to[1]-y,to[0]-x)*f;
+                return (
+                    <g key={j} opacity={f}>
+                        <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+                            <line x2={length} stroke={col} strokeWidth={2.4}/>
+                            <path d={`M${length} 0l-9 -4v8Z`} fill={col}/>
+                        </g>
+                        <text x={to[0]} y={to[1]+dy} textAnchor="middle" fontSize={12} fill={col}>{label}</text>
+                    </g>
+                );
+            })}
+            <g opacity={rays[2].f}>
+                <path d={`M${avg[0]} ${avg[1]}h38`} stroke={blue} strokeDasharray="2 2"/>
+                <circle cx={avg[0]} cy={avg[1]} r={4} fill={blue} stroke={surface}/>
+                <text x={avg[0]+41} y={avg[1]+4} fontSize={11} fill={blue}>Avg</text>
+            </g>
+            <circle cx={x} cy={y} r={3} fill="#fff"/>
+            <g fontSize={13} textAnchor="middle">
+                <text x={width*.25} y={height-12} fill={blue} opacity={rays[2].f}>Average · {Math.hypot(...average).toFixed(1)} m/s</text>
+                <text x={width*.75} y={height-12} fill={accent} opacity={shown}>GPS · {Math.hypot(...velocities[1]).toFixed(1)} m/s</text>
+            </g>
+        </svg>
+    );
+}
+
+// Original recorded fix and predictions from validation clip 0, gap 7,
+// in metres relative to the midpoint of the two retained observations.
+const estimates = [
+    { name: "Straight line", point: [0,0], color: grey },
+    { name: "Cubic", point: [.276,2.218], color: blue },
+    { name: "Early network", point: [.419,2.830], color: accent },
+] as const;
+const recorded: Point = [.327,2.705];
+
+function Recovery({ width, height, at }: Frame) {
+    const zoom = smooth((at-.35)/.45);
+    const y = height*.43;
+    const scale = (width/28)**(1-zoom) * ((height-100)/1.35)**zoom;
+    const map = (a: number,b: number): Point => [width/2+(a-recorded[0]*zoom)*scale, y-(b-recorded[1]*zoom)*scale];
+    const [x0,y0] = map(...recorded);
+    const fades = [1,smooth((at-.12)/.12),smooth((at-.24)/.12)];
+    return (
+        <svg width={width} height={height} role="img" aria-label="At 15 seconds, the straight line missed by 2.72 metres, cubic interpolation by 49 centimetres and the early network by 16 centimetres.">
+            <defs><clipPath id="recovery-window"><rect y={28} width={width} height={height-93}/></clipPath></defs>
+            <text x={width/2} y={18} textAnchor="middle" fill="#e4e4e7" fontSize={12}>
+                {zoom<.5 ? "Three estimates for the same missing point" : "Position error at 15 seconds"}
+            </text>
+            <g clipPath="url(#recovery-window)">
+                <g opacity={1-zoom}>
+                    <line x1={map(-11.42,0)[0]} y1={map(0,0)[1]} x2={map(11.42,0)[0]} y2={map(0,0)[1]} stroke={grey} strokeDasharray="4 4"/>
+                    {[-1,1].map(side => <circle key={side} cx={map(side*11.42,0)[0]} cy={map(0,0)[1]} r={4} fill="white"/>)}
+                    <polyline points={stroke([map(-11.42,0),map(...recorded),map(11.42,0)])} fill="none" stroke="#71717a"/>
+                </g>
+                {[.25,.5].map(r => <circle key={r} cx={x0} cy={y0} r={r*scale} stroke="#3f3f46" opacity={zoom} fill="none"/>)}
+                {estimates.map(({name,point,color},i) => {
+                    const [x1,y1] = map(point[0],point[1]);
+                    return <g key={name} opacity={fades[i]*(i===0 ? 1-zoom : 1)}>
+                        <line x1={x0} y1={y0} x2={x1} y2={y1} stroke={color} strokeDasharray="3 2"/>
+                        <circle cx={x1} cy={y1} r={4} fill={color}/>
+                        <text x={x1+(i===2 ? 10 : -10)} y={y1+4} fontSize={12} fill={color} opacity={i===0 ? 1-zoom : zoom}
+                            textAnchor={i===2 ? "start" : "end"}>{name}</text>
+                    </g>;
+                })}
+                <circle cx={x0} cy={y0} r={5} fill={surface} stroke="white" strokeWidth={2}/>
+                <text x={x0-11} y={y0+4} textAnchor="end" fontSize={12} fill="#fff">GPS</text>
+            </g>
+            {estimates.map(({name,point,color},i) => (
+                <g key={name} opacity={fades[i]} fill={color} textAnchor="middle" fontSize={12}>
+                    <text x={(i+.5)*width/3} y={height-35}>{name}</text>
+                    <text x={(i+.5)*width/3} y={height-15}>{Math.round(Math.hypot(point[0]-recorded[0],point[1]-recorded[1])*100)} cm</text>
+                </g>
+            ))}
+        </svg>
     );
 }
