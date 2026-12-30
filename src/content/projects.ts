@@ -31,6 +31,7 @@ export const projects: Project[] = [
         image: "/previews/ski.webp",
         alt: "Autonomous virtual skier carving down Black Mountain at Cypress in golden-hour lighting",
         links: [
+            { label: "github", href: "https://github.com/vuktacic/ski" },
             { label: "gps study", href: "/projects/ski-gps" },
         ],
     },
@@ -44,6 +45,7 @@ export const projects: Project[] = [
         image: "/previews/ski-gps.webp",
         alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
         links: [
+            { label: "github", href: "https://github.com/vuktacic/ski" },
             { label: "skier writeup", href: "/projects/ski" },
         ],
     },
