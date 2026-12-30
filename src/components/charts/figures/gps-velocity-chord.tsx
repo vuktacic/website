@@ -43,7 +43,7 @@ export default function GpsVelocityChordFigure() {
                         height={width < COMPACT ? 270 : 320}
                         x={{ domain: [-18.5, 18.5] }}
                         y={{ domain: [-18.5, 18.5] }}
-                        margin={{ left: 16, right: 16, top: 20, bottom: 20 }}
+                        margin={{ left: 16, right: 16, top: 40, bottom: 20 }}
                         label={`Velocity vector interpolation at ${angle} degrees`}
                     >
                         <VelocityPlayground
@@ -166,10 +166,13 @@ function VelocityPlayground({ angle, mode, avgSpeed, polarSpeed, ambiguous, onAn
 
             {/* Speed readouts */}
             <text x={left} y={top + 4} className={text.tick}>
-                {`vector average: ${avgSpeed.toFixed(1)} m/s`}
+                {`average: ${avgSpeed.toFixed(1)} m/s`}
+            </text>
+            <text x={left} y={top + 22} className={text.value}>
+                {((1 - avgSpeed / SPEED) * 100).toFixed(1)}% drop
             </text>
             <text x={right} y={top + 4} textAnchor="end" className={mode === "polar interpolation" ? text.value : text.tick}>
-                {`polar: ${ambiguous ? "ambiguous (180°)" : `${polarSpeed.toFixed(1)} m/s`}`}
+                {`polar: ${ambiguous ? "ambiguous" : `${polarSpeed.toFixed(1)} m/s`}`}
             </text>
             {ambiguous && (
                 <text x={ox} y={oy - 14} textAnchor="middle" className="fill-[#ffa1ad] text-xs font-medium">
