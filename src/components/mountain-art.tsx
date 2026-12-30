@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import styles from "./mountain-art.module.css";
 
+export type Artwork = "black-tusk" | "tantalus" | "planes" | "relief" | "engraving";
+
 type Surface = { columns: number; rows: number; right: Float32Array; up: Float32Array; toward: Float32Array };
 
 /** Distances are in dots, one dot being one pixel of the artwork. */
@@ -52,9 +54,10 @@ async function loadSurface(src: string): Promise<Surface> {
 }
 
 /** Turns the cursor into a headlamp: rock near it lights up by the way it faces, then fades. Returns the cleanup. */
-function headlamp(canvas: HTMLCanvasElement) {
+function headlamp(canvas: HTMLCanvasElement, artwork: Artwork) {
     const context = canvas.getContext("2d");
     if (!context) return () => {};
+    const map = artwork === "black-tusk" || artwork === "tantalus" ? artwork : "study";
     const small = matchMedia("(max-width: 39.99rem)");
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let surface: Surface | null = null;
@@ -68,7 +71,7 @@ function headlamp(canvas: HTMLCanvasElement) {
     let frame = 0;
 
     const load = () => {
-        const src = small.matches ? "/art/black-tusk-small-light.webp" : "/art/black-tusk-light.webp";
+        const src = `/art/${map}${small.matches ? "-small" : ""}-light.webp`;
         if (src === loading) return;
         loading = src;
         surface = null;
@@ -167,13 +170,18 @@ function headlamp(canvas: HTMLCanvasElement) {
 }
 
 /** Decoration only. Place it last inside .landing: it starts where the content ends and takes up no room. */
-export default function MountainArt() {
+export default function MountainArt({ artwork }: { artwork: Artwork }) {
     const canvas = useRef<HTMLCanvasElement>(null);
 
-    useEffect(() => (canvas.current ? headlamp(canvas.current) : undefined), []);
+    useEffect(() => (canvas.current ? headlamp(canvas.current, artwork) : undefined), [artwork]);
+
+    const backgrounds = {
+        "--desktop": `url("/art/${artwork}.png")`,
+        "--phone": `url("/art/${artwork}-small.png")`,
+    } as React.CSSProperties;
 
     return (
-        <div aria-hidden="true" className={styles.art}>
+        <div aria-hidden="true" className={styles.art} data-artwork={artwork} style={backgrounds}>
             <canvas ref={canvas} className={styles.lamp} />
         </div>
     );

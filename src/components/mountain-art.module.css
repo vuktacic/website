@@ -1,7 +1,7 @@
 /* No top value: the art keeps its natural place, right after the content, and --rise moves it up from there.
    The ridge therefore clears the text at any size. .landing clips whatever runs off the screen. */
 .art {
-    --rise: 114px;
+    --rise: 174px;
     position: absolute;
     z-index: -1;
     right: round(min(0px, (100vw - 1440px) * 0.6), 1px);
@@ -10,10 +10,14 @@
     margin-top: calc(-1 * var(--rise));
     pointer-events: none;
     user-select: none;
-    background-image: url("/art/black-tusk.png");
+    background-image: var(--desktop);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     image-rendering: pixelated;
+}
+
+.art[data-artwork="black-tusk"] {
+    --rise: 114px;
 }
 
 /* The files hold one pixel per dot, shown at 3px each. Rounding keeps every dot on whole screen pixels.
@@ -28,18 +32,30 @@
 
 @media (max-width: 63.99rem) {
     .art {
-        --rise: -40px;
+        --rise: -8px;
         right: 0;
+    }
+
+    .art[data-artwork="black-tusk"] {
+        --rise: -40px;
     }
 }
 
 /* mountain-art.tsx switches its light map at the same width. */
 @media (max-width: 39.99rem) {
     .art {
-        --rise: -16px;
+        --rise: 6px;
         width: 600px;
         height: 480px;
-        background-image: url("/art/black-tusk-small.png");
+        background-image: var(--phone);
+    }
+
+    .art[data-artwork="tantalus"] {
+        --rise: 27px;
+    }
+
+    .art[data-artwork="black-tusk"] {
+        --rise: -16px;
     }
 }
 
