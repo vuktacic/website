@@ -1,10 +1,8 @@
 I've been using Slopes to track my skiing for the past few seasons. Over winter break, I thought it'd be fun to take all that data and [train a neural network to ski like me](/projects/ski).
 
-Here's a turn I recorded at one point per second. I've removed one point. Where would you put it?
-
 <Chart
     name="gps-downsampling"
-    caption="The dashed line joins two GPS points recorded two seconds apart."
+    caption="How much of a turn can you recover from two GPS points?"
     height={420}
 />
 
@@ -18,7 +16,7 @@ The median time between GPS measurements was two seconds. At 50 km/h, I'd travel
 
 I could've stuck to sections where my phone recorded a point every second. That left me with just over five hours of continuous 1 Hz data. I'd be throwing away 87% of my skiing.
 
-Those five hours gave me a way to run the opening experiment thousands of times. I could hide a point, estimate where I'd been, then check my answer against my phone.
+That gave me five hours of data I could use to test an idea. I could hide a point, estimate where I'd been, then check my answer against my phone.
 
 ## 2. Interpolating through a turn
 
@@ -60,7 +58,7 @@ $$
 + \frac{T}{8}(\vec{v}_0 - \vec{v}_1)
 $$
 
-The first term puts me halfway along the straight line. The second uses the change in velocity to move that estimate towards the outside of the turn. On the first turn you saw, the straight line missed by 2.7 m. Using the velocities brought that down to about half a metre.
+The first term puts me halfway along the straight line. The second uses the change in velocity to move that estimate towards the outside of the turn. On the turn 15 seconds into the replay, the straight line missed by 2.7 m. Using the velocities brought that down to about half a metre.
 
 Across 12,649 artificial two-second gaps in the training data, this reduced the median position error from 0.714 m to 0.344 m.
 
