@@ -66,3 +66,18 @@ export const photos = {
 
 /** The hover light reaches the dark parts too, so it only fades at the edges of the image. */
 export const edges = (x, y) => ramp(0, 0.12, x) * (1 - ramp(0.8, 1, y));
+
+/** The same framing for all lighting studies. A tighter crop increases the summit's size by 15%. */
+const studies = ["planes", "relief", "engraving"];
+for (const study of studies) {
+    for (const suffix of ["", "-small"]) {
+        const base = photos[`black-tusk${suffix}`];
+        photos[study + suffix] = {
+            ...base,
+            study,
+            map: `study${suffix}`,
+            zoom: base.zoom / 1.15,
+            summit: suffix ? [426, 24] : [1560, 45],
+        };
+    }
+}

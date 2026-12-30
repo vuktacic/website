@@ -101,6 +101,15 @@ export async function edit(file) {
         return sum.map((value, k) => (share[k] > 0.02 ? value / share[k] : 0));
     };
     const [close, local9, broad, grass] = await Promise.all([blurRock(1.2), blurRock(9), blurRock(14), blur(plants, 1)]);
+    // What the hover light uncovers: the texture of every part, trees included, evenly lit.
+    const shape = await blurRock(2.5);
+    const texture = Float32Array.from(bright, (value, k) => clamp(0.78 * (1 + ((value + (value - close[k]) - local9[k]) / (local9[k] + 0.08)) * 2.4)));
+    return { bright, solid, shape, texture, width, height, close, local9, grass, broad, paint };
+}
+
+/** Original manually dodged and burned photograph, kept as the control. */
+export async function original({ bright, solid, close, local9, grass, broad, paint }) {
+    const size = solid.length;
     const tone = new Float32Array(size);
     for (let k = 0; k < size; k++) {
         const crisp = bright[k] + (bright[k] - close[k]) * 0.2;
@@ -129,14 +138,11 @@ export async function edit(file) {
         tone[k] = clamp(0.022 + tone[k] * 0.07 + contrast * lit[k] * 0.92);
     }
 
-    // What the hover light uncovers: the texture of every part, trees included, evenly lit.
-    const shape = await blurRock(2.5);
-    const texture = Float32Array.from(bright, (value, k) => clamp(0.78 * (1 + ((value + (value - close[k]) - local9[k]) / (local9[k] + 0.08)) * 2.4)));
-    return { tone, solid, shape, texture, width, height };
+    return tone;
 }
 
 /** Samples the edited photo once per dot. summit is in dots. */
-export function crop({ tone, solid, shape, texture, width, height }, { columns, rows, zoom, summit }) {
+export function crop({ tone, solid, shape, texture, width, height }, { columns, rows, zoom, summit, rim = true }) {
     const TOP = [1276, 87];
     const steps = Math.ceil(zoom) + 1;
     const dots = new Float32Array(columns * rows);
@@ -161,6 +167,7 @@ export function crop({ tone, solid, shape, texture, width, height }, { columns, 
             facing[k * 3 + 2] += texture[from] * part / length;
         }
     }
+    if (!rim) return { tone: dots, facing };
     // Low sun from the left: rock just under a skyline that faces it gets brighter, fading over a few dots.
     // This only lifts the rock's own texture, so it never turns into a drawn line.
     const top = Int32Array.from({ length: columns }, (_, x) => {

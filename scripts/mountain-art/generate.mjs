@@ -1,7 +1,8 @@
 // Rebuilds public/art from the height map in source. Run: node scripts/mountain-art/generate.mjs [name ...]
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { crop, edit } from "./black-tusk.mjs";
+import { crop, edit, original } from "./black-tusk.mjs";
+import { illuminate } from "./illuminate.mjs";
 import { clamp, render, smooth, terrain } from "./render.mjs";
 import { edges, mountain, output, photos, pitch, views } from "./views.mjs";
 
@@ -112,13 +113,18 @@ const perDot = SAMPLES / pitch;
 const photo = here("./source/black-tusk.png");
 let ground;
 let edited;
+let lighting;
+let control;
 
 /** Draws one view as a tone and a facing per dot: Tantalus from its height map, Black Tusk from the edited photo. */
 async function draw(name, columns, rows) {
     if (name in photos) {
         edited ??= await edit(photo);
-        const { zoom, summit } = photos[name];
-        return crop(edited, { columns, rows, zoom, summit: summit.map((length) => length / pitch) });
+        const { zoom, summit, study } = photos[name];
+        if (study) lighting ??= await illuminate(edited);
+        else control ??= await original(edited);
+        const source = { ...edited, tone: study ? lighting[study] : control };
+        return crop(source, { rim: !study, columns, rows, zoom, summit: summit.map((length) => length / pitch) });
     }
     const { focal, summit } = views[name];
     ground ??= terrain(await heights(mountain), mountain.edits);
@@ -133,12 +139,17 @@ async function draw(name, columns, rows) {
 }
 
 const all = { ...views, ...photos };
+const maps = new Map();
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(all)) {
-    const { size, fade } = all[name];
+    const { size, fade, map = name } = all[name];
     const [columns, rows] = size.map((length) => length / pitch);
     const { tone, facing } = await draw(name, columns, rows);
     for (let k = 0; k < tone.length; k++) tone[k] = clamp(tone[k] * fade((k % columns) / columns, Math.floor(k / columns) / rows));
     const art = await squares(tone, columns, rows).png({ compressionLevel: 9 }).toFile(here(`${output}/${name}.png`));
-    const light = await lightMap(facing, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${name}-light.webp`));
-    console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(light.size / 1024).toFixed(1)} KB`);
+    // The studies share the same geometry and crop, so all three reuse one hover map per size.
+    if (!maps.has(map)) {
+        const light = await lightMap(facing, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${map}-light.webp`));
+        maps.set(map, light.size);
+    }
+    console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(maps.get(map) / 1024).toFixed(1)} KB`);
 }
