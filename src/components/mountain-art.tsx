@@ -68,7 +68,7 @@ function headlamp(canvas: HTMLCanvasElement) {
     let frame = 0;
 
     const load = () => {
-        const src = small.matches ? "/art/tantalus-small-light.webp" : "/art/tantalus-light.webp";
+        const src = small.matches ? "/art/black-tusk-small-light.webp" : "/art/black-tusk-light.webp";
         if (src === loading) return;
         loading = src;
         surface = null;

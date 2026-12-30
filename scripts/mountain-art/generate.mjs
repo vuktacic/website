@@ -1,8 +1,9 @@
 // Rebuilds public/art from the height map in source. Run: node scripts/mountain-art/generate.mjs [name ...]
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { crop, edit } from "./black-tusk.mjs";
 import { clamp, render, smooth, terrain } from "./render.mjs";
-import { edges, mountain, output, pitch, views } from "./views.mjs";
+import { edges, mountain, output, photos, pitch, views } from "./views.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const SAMPLES = 4;
@@ -60,27 +61,30 @@ function tones(scene, valley, columns, rows) {
     return tone;
 }
 
-/**
- * What the hover light needs, as three grey images stacked top to bottom: how far each dot faces right, up and
- * towards the viewer, scaled by how bright its surface is. In the first one, middle grey is zero.
- */
+/** How far each dot faces right, up and towards the viewer, scaled by how bright its surface is. */
 function surface(scene, columns, rows) {
-    const pixels = Buffer.alloc(columns * rows * 3);
+    const facing = new Float32Array(columns * rows * 3);
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < columns; x++) {
-            const sum = [0, 0, 0];
             for (let s = 0; s < SAMPLES * SAMPLES; s++) {
                 const k = (y * SAMPLES + ((s / SAMPLES) | 0)) * scene.columns + x * SAMPLES + (s % SAMPLES);
                 if (scene.depth[k] === Infinity) continue;
                 const bright = (0.45 + 0.55 * scene.snow[k]) * (0.5 + scene.relief[k]);
-                for (let c = 0; c < 3; c++) sum[c] += (scene.normal[k * 3 + c] * bright) / (SAMPLES * SAMPLES);
+                for (let c = 0; c < 3; c++) facing[(y * columns + x) * 3 + c] += (scene.normal[k * 3 + c] * bright) / (SAMPLES * SAMPLES);
             }
-            const edge = edges(x / columns, y / rows);
-            const k = y * columns + x;
-            pixels[k] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, sum[0] * edge)));
-            pixels[k + columns * rows] = Math.round(255 * clamp(sum[1] * edge));
-            pixels[k + columns * rows * 2] = Math.round(255 * clamp(sum[2] * edge));
         }
+    }
+    return facing;
+}
+
+/** Packs that for the page, as three grey images stacked top to bottom. In the first one, middle grey is zero. */
+function lightMap(facing, columns, rows) {
+    const pixels = Buffer.alloc(columns * rows * 3);
+    for (let k = 0; k < columns * rows; k++) {
+        const edge = edges((k % columns) / columns, Math.floor(k / columns) / rows);
+        pixels[k] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, facing[k * 3] * edge)));
+        pixels[k + columns * rows] = Math.round(255 * clamp(facing[k * 3 + 1] * edge));
+        pixels[k + columns * rows * 2] = Math.round(255 * clamp(facing[k * 3 + 2] * edge));
     }
     return sharp(pixels, { raw: { width: columns, height: rows * 3, channels: 1 } });
 }
@@ -104,21 +108,37 @@ async function heights({ file, step, scale }) {
     return { data: Float32Array.from(new Uint16Array(data.buffer, data.byteOffset, info.width * info.height), (v) => v * scale), width: info.width, height: info.height, step };
 }
 
-const at = terrain(await heights(mountain), mountain.edits);
 const perDot = SAMPLES / pitch;
-for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(views)) {
-    const { size, focal, summit, fade } = views[name];
-    const [columns, rows] = size.map((length) => length / pitch);
-    const scene = render(at, mountain, {
+const photo = here("./source/black-tusk.png");
+let ground;
+let edited;
+
+/** Draws one view as a tone and a facing per dot: Tantalus from its height map, Black Tusk from the edited photo. */
+async function draw(name, columns, rows) {
+    if (name in photos) {
+        edited ??= await edit(photo);
+        const { zoom, summit } = photos[name];
+        return crop(edited, { columns, rows, zoom, summit: summit.map((length) => length / pitch) });
+    }
+    const { focal, summit } = views[name];
+    ground ??= terrain(await heights(mountain), mountain.edits);
+    const scene = render(ground, mountain, {
         columns: columns * SAMPLES,
         rows: rows * SAMPLES,
         focal: focal * perDot,
         summitX: summit[0] * perDot,
         summitY: summit[1] * perDot,
     });
-    const tone = tones(scene, mountain.valley, columns, rows);
+    return { tone: tones(scene, mountain.valley, columns, rows), facing: surface(scene, columns, rows) };
+}
+
+const all = { ...views, ...photos };
+for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(all)) {
+    const { size, fade } = all[name];
+    const [columns, rows] = size.map((length) => length / pitch);
+    const { tone, facing } = await draw(name, columns, rows);
     for (let k = 0; k < tone.length; k++) tone[k] = clamp(tone[k] * fade((k % columns) / columns, Math.floor(k / columns) / rows));
     const art = await squares(tone, columns, rows).png({ compressionLevel: 9 }).toFile(here(`${output}/${name}.png`));
-    const light = await surface(scene, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${name}-light.webp`));
+    const light = await lightMap(facing, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${name}-light.webp`));
     console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(light.size / 1024).toFixed(1)} KB`);
 }

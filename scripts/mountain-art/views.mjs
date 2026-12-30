@@ -48,5 +48,21 @@ export const views = {
     },
 };
 
+/** Crops of the edited photo in black-tusk.mjs. zoom is photo pixels per dot. */
+export const photos = {
+    "black-tusk": {
+        size: [1920, 720],
+        zoom: 2.1,
+        summit: [1584, 24],
+        fade: (x, y) => ramp(0.08, 0.5, x) * (1 - 0.7 * ramp(0.6, 1, y)),
+    },
+    "black-tusk-small": {
+        size: [600, 480],
+        zoom: 3.3,
+        summit: [426, 24],
+        fade: (x, y) => ramp(0, 0.35, x) * (1 - 0.85 * ramp(0.5, 0.9, y)),
+    },
+};
+
 /** The hover light reaches the dark parts too, so it only fades at the edges of the image. */
 export const edges = (x, y) => ramp(0, 0.12, x) * (1 - ramp(0.8, 1, y));
