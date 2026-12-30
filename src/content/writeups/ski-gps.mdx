@@ -64,6 +64,14 @@ One issue with directly minimizing the mean squared error is that position and v
 
 To give both quantities equal weight, I normalized their respective errros using the RMS errors of my interpolation baselines.
 
+### Learning residuals
+
+Given how well our cubic interpolation performed, I figured it may be worth teaching the network to predict errors instead of the overall trajectory. AKA residual learning.
+
+;; insert chart
+
+Across all 35 comparisons, residual learning consistently outperformed direct prediction. It also converged considerably faster.
+
 ### How much temporal context is useful?
 
 One advantage of reconstructing GPS data is that I have access to measurements from both before and after a turn.
@@ -78,16 +86,6 @@ I trained three configurations with zero, one, and two additional measurements o
 The first pair of measurements captured 84% of the initial improvement. Adding a second pair reduced the loss by only 1%, while reducing the available coverage by 11%.
 
 Given this information I settled on one additional measurement on either side, giving our our network four GPS measurements to work with.
-
-### Learning residuals
-
-Given how well our cubic interpolation performed, I figured it may be worth teaching the network to predict errors instead of the overall trajectory. AKA residual learning.
-
-;; insert chart
-
-Across all 35 comparisons, residual learning consistently outperformed direct prediction. It also converged considerably faster.
-
-At this point, I had a network capable of reconstructing measurements with reasonably good accuracy. However, given that I intended to use this reconstruction to train another network, I was interested in knowing how much I could trust each prediction.
 
 ### Network size
 
@@ -104,21 +102,37 @@ I retrained the three best-performing configurations across random seeds to acco
 The differences were all within variation, so there was not a massive improvement here. I settled on a 2x128 network with elevation change, bringing the paramter count to 18,948.
 
 
-
 ## 4. How confident is the model?
 
-### Checking the Gaussian predictions
+At this point, I had a network capable of reconstructing measurements with reasonably good accuracy. However, given that I intended to use this reconstruction to train another network, I wanted a way to identify and discard potentially inaccurate predictions.
 
-[Compare nominal vs observed coverage (87.5% at 95% nominal) and show a turn where the model was confidently wrong.]
+I modified the network to predict both the reconstructed measurements and their associated uncertainty. This involved modelling the outputs as a multivariate Gaussian distribution and replacing my previous loss function with negative log-likelihood.
 
-### Accounting for large errors
+I was particularly interested in heading accuracy, given that I'd be using this data to teach another network when and how sharply to turn.
 
-[Explain the Student-t model and 5-seed ensemble (test NLL 1.94 -> 1.50, 95% coverage 87.5% -> 96.3%, top-20% risk share 70.9% -> 80.5%).]
+;; insert chart
 
-## 5. What improved on unseen ski days?
+The 20% of predictions with the highest estimated uncertainty accounted for 70.9% of all heading errors exceeding 10°.
 
-[Compare position, velocity, and heading against the strongest baseline for each, including where simple cubic interpolation wins on position (0.174 m vs 0.267 m).]
+When assembling the training dataset for my skier, I excluded any reconstructed measurements with an estimated heading uncertainty greater than 10°.
 
-## 6. Which runs made it into training?
 
-[Compare speeds in dense 1 Hz windows (12.35 m/s) vs sparse 0.5 Hz windows (9.80 m/s), show how reconstruction changed the skier’s training data (1,530 -> 3,718), and link to [the skier article](/projects/ski).]
+## 5. Results
+
+I evaluated the network on 3 days of skiing that I had reserved for testing.
+
+;; insert chart
+
+The network reduced median velocity error by 28% and heading error by 33%. However, I could not get it to outperform the cubic interpolation.
+
+Given the nature of skiing, I was more interested in how my speed and direction changed rather than my position. 11cm of position error is pretty much noise when we're dealing with mountains.
+
+I then ran the network across all 20 days of my skiing, reconstructing measurements when there was sufficient surrounding data.
+
+After filtering, I went from 5 hours of usable 1Hz data to 12.6 hours, roughly 2.5x what I started with.
+
+;; insert chart
+
+For the cypress mountain dataset, this increased the number of examples available from 1,530 to 3,718.
+
+With that, I could finally get back to what I originally wanted to do, teaching a model to ski like me.
