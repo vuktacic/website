@@ -2,7 +2,6 @@ import type { MDXComponents } from "mdx/types";
 import { Children, isValidElement, type ReactNode } from "react";
 import Code from "@/components/article/code";
 import Demo from "@/components/article/demo";
-import Facts from "@/components/article/facts";
 import Figure from "@/components/article/figure";
 import Chart from "@/components/charts/chart";
 import SmartLink from "@/components/smart-link";
@@ -47,7 +46,6 @@ const components: MDXComponents = {
     td: ({ children, style }) => <td style={style} className="border-b border-zinc-800 py-2 pr-6 last:pr-0 tabular-nums">{children}</td>,
     Chart,
     Demo,
-    Facts,
 };
 
 export function useMDXComponents(): MDXComponents {

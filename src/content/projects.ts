@@ -27,7 +27,7 @@ export const projects: Project[] = [
         year: 2026,
         tier: "case study",
         card: "trained a reinforcement learning agent to ski down Cypress Mountain",
-        description: "I rebuilt Cypress Mountain in MuJoCo using airborne LiDAR, then trained a virtual skier to imitate my GPS tracks and improve through reinforcement learning. On one Black Mountain run, it reached the base in 90.6 seconds without help from the backup controller.",
+        description: "I rebuilt Cypress Mountain in MuJoCo using airborne LiDAR, then trained a virtual skier to imitate my GPS tracks and improve through reinforcement learning.",
         image: "/previews/ski.webp",
         alt: "Autonomous virtual skier carving down Cypress Mountain with obstacle ray fan and projected trajectory",
         links: [
@@ -40,7 +40,7 @@ export const projects: Project[] = [
         year: 2026,
         tier: "investigation",
         card: "temporal super-resolution model for skiing trajectories",
-        description: "Reconstructed sparse GPS trajectories across 20 days of skiing using a temporal super-resolution network. Increased training data from 5 to 12.6 hours of skiing.",
+        description: "Trained a temporal super-resolution model to reconstruct sparse GPS trajectories across 20 days of skiing. Increased training data from 5 hours to 12.6 hours of skiing.",
         image: "/previews/ski-gps.webp",
         alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
         links: [

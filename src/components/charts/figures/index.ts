@@ -18,4 +18,10 @@ export const figures: Record<string, ComponentType | undefined> = {
     "gps-risk-capture": lazy(() => import("./gps-risk-capture")),
     "gps-test-results": lazy(() => import("./gps-test-results")),
     "gps-recovered-data": lazy(() => import("./gps-recovered-data")),
+    "ski-cypress-layers": lazy(() => import("./ski-cypress-layers")),
+    "ski-demo-window": lazy(() => import("./ski-demo-window")),
+    "ski-original-scrubber": lazy(() => import("./ski-original-scrubber")),
+    "ski-observation-upgrade": lazy(() => import("./ski-observation-upgrade")),
+    "ski-descent-compare": lazy(() => import("./ski-descent-compare")),
+    "ski-strachan-choke": lazy(() => import("./ski-strachan-choke")),
 };

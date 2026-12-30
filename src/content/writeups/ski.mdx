@@ -1,10 +1,3 @@
-<Facts
-    terrain="Cypress Mountain · 1 m elevation grid"
-    physics="MuJoCo · 500 Hz"
-    policy="Behavioural cloning + PPO · 5 Hz"
-    results="92 of 104 short trials clear with backup"
-/>
-
 ![The original simulated skier descending Black Mountain](/projects/ski/descent.mp4 "Black Mountain, Cypress Mountain. My first skier, with terrain screening and a backup controller.")
 
 Over winter break, I exported three seasons of ski data from Slopes. I wanted to see if I could train a neural network to ski like me.
@@ -36,7 +29,11 @@ The bare-earth elevation data gave me the shape of the runs. It also gave me a p
 
 I used the height of the canopy above the ground to estimate where the trees were, then added mapped trails, obstacles and steep terrain. That gave me a map I could query from anywhere on the mountain to find out how much room the skier had to turn.
 
-{/* Figure — Toggle bare ground, canopy and trail boundaries on one fixed crop of Cypress Bowl. Overlay one local track and mark a point where bare elevation alone would allow a shortcut through trees. Show the same terrain attribution as the article. */}
+<Chart
+    name="ski-cypress-layers"
+    caption="Toggle bare ground, LiDAR canopy and trail boundaries on one fixed Cypress Bowl crop. Bare elevation slopes smoothly through the trees where the recorded track bends around them."
+    height={430}
+/>
 
 ### Ski physics
 
@@ -64,7 +61,11 @@ For the first version of the skier, I started with just the measurements my phon
 
 Imagine pausing a run at the second point. I can look back one second to see how quickly I was already turning, then look ahead two seconds to see how much I changed direction and how fast I ended up going. That's one training example.
 
-{/* Figure — Four points at −1, 0, +1 and +2 seconds in local metres. Highlight the current skier at 0. Reveal the future heading change and speed only on demand. Label the first two points as history and the future values as training targets. */}
+<Chart
+    name="ski-demo-window"
+    caption="One four-point Cypress training example in local metres. History (−1 s, 0 s) supplies speed and turn rate; select Reveal training targets to inspect the future heading change and speed."
+    height={310}
+/>
 
 ### Behavioural cloning
 
@@ -84,7 +85,11 @@ First, I projected each candidate turn 3.5 seconds into the future and adjusted 
 
 Second, a backup controller checked the chosen line five times a second. If the projected path came within four metres of a flagged area, the controller could replace both the steering and speed commands.
 
-{/* Figure — Scrub the original run using film.json. Draw the seven rays, projected path and actual track in launch-relative metres. Highlight override ticks and keep a cumulative count. Label the dashed path as a projection, not a replay of what would have happened. Stop at 87.6 s before the video credits. */}
+<Chart
+    name="ski-original-scrubber"
+    caption="Original Black Mountain run scrubbed up to 87.6 s (before credits). The dashed line is the backup controller’s 2.1 s forward projection, not a replay of what would have happened."
+    height={470}
+/>
 
 On the run at the top of this page, the backup took over for 77 of 438 control updates. Even on the other 361 updates, the skier was following a line I'd already helped it pick.
 
@@ -138,7 +143,11 @@ I gave the network the same update rate as the backup. Every 0.2 seconds, it cou
 
 I also gave it more information about the terrain. Along each of the seven rays, it could now see the distance to an obstacle, the elevation drop, the surrounding clearance and whether it was on a mapped trail. Together with the skier's motion and local terrain, that brought the input count to 35.
 
-{/* Figure — Compare the original and revised observations at the same fork. Select a ray to reveal its four readings. Draw the distance travelled at 12 m/s between decisions for both versions, 24 m and 2.4 m. */}
+<Chart
+    name="ski-observation-upgrade"
+    caption="Same Cypress fork seen by the original 0.5 Hz policy (obstacle distance only) and the revised 5 Hz policy (four readings per ray, ten times shorter travel between decisions)."
+    height={530}
+/>
 
 Finally, I mirrored each training example. A left turn with trees on my right became a right turn with trees on my left. That doubled the training set to 7,436 examples.
 
@@ -179,7 +188,11 @@ I put the final skier back at the exact spot where the video starts. I left the 
 
 It reached the base of Black Mountain in **90.6 seconds**. The first time the backup took over was 10.6 seconds later, while the skier was coasting to a stop.
 
-{/* Figure — Overlay film.json and rl_descent.json in their shared local coordinates. Sync by elapsed seconds, freeze each trace at its end and label the base crossing at 90.6 s on the final trace. Show the two final overrides at 101.2 and 101.4 s. Label the original 77 of 438 and final 2 of 544 as control updates, not separate incidents. */}
+<Chart
+    name="ski-descent-compare"
+    caption="Original and final descents synced by elapsed seconds from the same Black Mountain launch. Counts refer to 5 Hz control updates (77 of 438 vs 2 of 544), not separate incidents."
+    height={490}
+/>
 
 That starting point came from a training day. Across all 12 Black Mountain starts, the final skier reached the base cleanly eight times. The other four starts led into flat sections where it ran out of speed.
 
@@ -193,7 +206,11 @@ A ten-metre opening leaves just two metres down the middle if you're trying to k
 
 With the backup enabled, the skier failed to reach the base on all 12 starts. Turning it off got the skier down six times, but every one of those runs clipped flagged terrain.
 
-{/* Figure — Show a failed Strachan approach from above. Shade the four-metre margin on each side and mark the stop. If matched unassisted data is available, overlay that run and mark its first flagged contact. */}
+<Chart
+    name="ski-strachan-choke"
+    caption="Failed Mount Strachan approach from above with the 4 m safety margin shaded around obstacles. The backup stops the skier cleanly; the matched unassisted run pushes through and clips flagged terrain."
+    height={420}
+/>
 
 ### Does it ski like me?
 
