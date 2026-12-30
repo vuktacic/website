@@ -39,8 +39,8 @@ export const projects: Project[] = [
         title: "ski gps reconstruction",
         year: 2026,
         tier: "investigation",
-        card: "reconstructed the parts of my ski turns my phone missed",
-        description: "My phone recorded a GPS point every two seconds or so. Reconstructing the gaps gave me 12.6 hours of usable ski data at 1 Hz, up from 5.",
+        card: "temporal super-resolution model for skiing trajectories",
+        description: "Reconstructed sparse GPS trajectories across 20 days of skiing using a temporal super-resolution network. Increased training data from 5 to 12.6 hours of skiing.",
         image: "/previews/ski-gps.webp",
         alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
         links: [
