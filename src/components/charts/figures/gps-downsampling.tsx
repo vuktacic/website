@@ -1,95 +1,48 @@
 "use client";
 
-import { useState } from "react";
 import data from "@/content/data/ski/gps-figures.json";
-import { Choice, Controls, Legend } from "../controls";
-import { Line, Points, type Spot } from "../marks";
-import Plot, { AxisX, AxisY, Sized, usePlot } from "../plot";
-import { COMPACT, accent, quiet, surface } from "../tokens";
+import { Sized } from "../plot";
+import { accent, surface } from "../tokens";
 
-const pts = data.turn1hz.points as Spot[];
-const SPACING = ["all points (1 s)", "every other (2 s)"] as const;
-type Spacing = (typeof SPACING)[number];
-
-const xs = pts.map(([x]) => x);
-const ys = pts.map(([, y]) => y);
-const xDomain: [number, number] = [Math.min(...xs) - 10, Math.max(...xs) + 10];
-const yDomain: [number, number] = [Math.min(...ys) - 10, Math.max(...ys) + 10];
+const { d, truth, d_chord } = data.hermite.turn;
+// Rotate the segment until the retained fixes are level. Keep metres isotropic.
+const span = Math.hypot(...d);
+const along = (truth[0] * d[0] + truth[1] * d[1]) / span;
+const across = (truth[0] * d[1] - truth[1] * d[0]) / span;
 
 export default function GpsDownsamplingFigure() {
-    const [spacing, setSpacing] = useState<Spacing>("every other (2 s)");
-    const [showOmitted, setShowOmitted] = useState(true);
-    const downsampled = spacing === "every other (2 s)";
-
     return (
         <Sized>
-            {(width) => (
-                <>
-                    <Controls>
-                        <Choice label="sampling" options={SPACING} value={spacing} onChange={setSpacing} />
-                        {downsampled && (
-                            <button
-                                type="button"
-                                aria-pressed={showOmitted}
-                                onClick={() => setShowOmitted((v) => !v)}
-                                className="cursor-pointer py-1.5 text-zinc-400 underline decoration-zinc-600 underline-offset-4 transition-colors duration-300 hover:text-[#ffa1ad] aria-pressed:text-white aria-pressed:decoration-[#ffa1ad]"
-                            >
-                                {showOmitted ? "hide omitted points" : "reveal omitted points"}
-                            </button>
-                        )}
-                    </Controls>
-                    <Legend
-                        keys={[
-                            { name: "visible GPS points", color: accent, shape: "dot" },
-                            ...(downsampled && showOmitted ? [{ name: "omitted 1 s points", color: quiet, shape: "dot" as const }] : []),
-                        ]}
-                    />
-                    <Plot
-                        equal
-                        change={0}
-                        width={width}
-                        height={width < COMPACT ? 240 : 290}
-                        x={{ domain: xDomain, label: "along track", unit: "m" }}
-                        y={{ domain: yDomain, label: "across track", unit: "m" }}
-                        label="Real 1 Hz ski turn under simulated 2-second downsampling"
-                    >
-                        <TurnMarks downsampled={downsampled} showOmitted={showOmitted} />
-                    </Plot>
-                </>
-            )}
-        </Sized>
-    );
-}
-
-function TurnMarks({ downsampled, showOmitted }: { downsampled: boolean; showOmitted: boolean }) {
-    const { x, y } = usePlot();
-    const place = ([a, b]: Spot): Spot => [x(a), y(b)];
-    const visible = downsampled ? pts.filter((_, i) => i % 2 === 0) : pts;
-    const omitted = pts.filter((_, i) => i % 2 === 1);
-
-    return (
-        <>
-            <AxisY />
-            <AxisX grid />
-            {downsampled && showOmitted && (
-                <Line points={pts.map(place)} color={quiet} dash="4 4" opacity={0.45} />
-            )}
-            <Line points={visible.map(place)} color={accent} />
-            <Points points={visible.map(place)} color={accent} radius={4} ring />
-            {downsampled && showOmitted && omitted.map((p, i) => {
-                const [cx, cy] = place(p);
+            {(width) => {
+                const left = 26;
+                const right = width - left;
+                const scale = (right - left) / span;
+                const x = left + along * scale;
+                const top = 46;
+                const y = top + across * scale;
+                const mid = width / 2;
                 return (
-                    <circle
-                        key={i}
-                        cx={cx}
-                        cy={cy}
-                        r={4.25}
-                        fill={surface}
-                        stroke={quiet}
-                        strokeWidth={1.75}
-                    />
+                    <svg width={width} height={y + 56} role="img"
+                        aria-label="On this turn, the recorded position after one second was 3.3 metres from the midpoint of the straight line."
+                        textAnchor="middle" fontSize={13} fill="#d4d4d8">
+                        <path d={`M${left} ${y} H${right}`} stroke="#a1a1aa" strokeDasharray="5 5" />
+                        <path d={`M${left} ${y} L${x} ${top} L${right} ${y}`} fill="none" stroke={accent} strokeWidth={2} />
+                        <line x1={x} y1={top} x2={mid} y2={y} stroke="#fafafa" />
+                        {[left, right].map((cx, i) => (
+                            <g key={i}>
+                                <circle cx={cx} cy={y} r={4} fill="#fafafa" />
+                                <text x={cx} y={y + 24}>{i * 2} s</text>
+                            </g>
+                        ))}
+                        <circle cx={x} cy={top} r={5} fill={accent} />
+                        <text x={x} y={top - 15} fill={accent}>Recorded at 1 s</text>
+                        <circle cx={mid} cy={y} r={5} fill={surface} stroke="#d4d4d8" strokeWidth={1.5} />
+                        <text x={mid} y={y + 24}>Straight-line estimate</text>
+                        <text x={mid + 8} y={(top + y) / 2 + 6} textAnchor="start" fill="#fff"
+                            stroke={surface} strokeWidth={4} paintOrder="stroke">{d_chord.toFixed(1)} m</text>
+                    </svg>
                 );
-            })}
-        </>
+            }}
+        </Sized>
     );
 }
