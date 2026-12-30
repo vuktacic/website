@@ -26,8 +26,8 @@ export const projects: Project[] = [
         title: "autonomous virtual skier",
         year: 2026,
         tier: "case study",
-        card: "trained a 1,836-param skier policy on pocket gps and 1m lidar terrain",
-        description: "trained an autonomous virtual skier on Cypress Mountain from pocket gps recordings, 1m airborne lidar, and 500 Hz MuJoCo physics. 86/104 clear trials and 8/12 top-to-base Black Mountain descents",
+        card: "trained a virtual skier on my own runs at Cypress Mountain",
+        description: "I rebuilt Cypress Mountain in MuJoCo and trained a skier on GPS tracks from my phone. On one run down Black Mountain, it reached the base in 90.6 seconds without a single intervention from the backup controller.",
         image: "/previews/ski.webp",
         alt: "Autonomous virtual skier carving down Cypress Mountain with obstacle ray fan and projected trajectory",
         links: [
@@ -39,8 +39,8 @@ export const projects: Project[] = [
         title: "ski gps reconstruction",
         year: 2026,
         tier: "investigation",
-        card: "recovering missing seconds of ski turns with full-covariance neural nets",
-        description: "reconstructed 12,617 sparse ski gps gaps across 20 days using empirical mixed masking and 4D full-covariance neural networks. −41.4% locked test loss and +150% usable continuous coverage",
+        card: "reconstructed the parts of my ski turns my phone missed",
+        description: "My phone recorded a GPS point every two seconds or so. Reconstructing the gaps gave me 12.6 hours of usable ski data at 1 Hz, up from 5.",
         image: "/previews/ski-gps.webp",
         alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
         links: [
