@@ -40,7 +40,7 @@ export const projects: Project[] = [
         year: 2026,
         tier: "investigation",
         card: "temporal super-resolution model for skiing trajectories",
-        description: "Trained a temporal super-resolution model to reconstruct sparse GPS trajectories across 20 days of skiing. Increased training data from 5 hours to 12.6 hours of skiing.",
+        description: "Trained a temporal super-resolution model to reconstruct sparse GPS trajectories across 20 days of skiing. Increased available training data from 5 to 12.6 hours.",
         image: "/previews/ski-gps.webp",
         alt: "2-second ski GPS gap showing observed fixes, reconstructed velocity vector, and uncertainty ellipse",
         links: [
