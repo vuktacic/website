@@ -31,19 +31,19 @@ I modelled a pair of skis in MuJoCo with two contact points per ski and a torso 
 
 Say I'm skiing at 15 m/s and want to make a turn with a radius of 30 metres. At 70 kg, I'd need 525 N of lateral force.
 
-$
+$$
 F_{\text{turn}} = \frac{mv^2}{r}
-$
+$$
 
 The catch is that braking and turning share the same grip. I gave braking priority, so the harder I brake, the less grip I have left to turn.
 
-$
+$$
 F_{\text{turn}}^2 + F_{\text{brake}}^2 \leq (\mu N)^2
-$
+$$
 
-Try increasing the braking to 60% without changing my speed. I can no longer hold the same turn.
+The circle shows how much grip I have skiing straight down a 20° slope with $\mu = 1$. The pink dot combines braking and turning. Try dragging the slider past 58%. Once the dot hits the circle, braking harder forces me into a wider turn.
 
-<Chart name="ski-grip" caption="Forces at the instant I'm skiing straight down a 20° slope, with μ = 1. Arrows are schematic." height={625} />
+<Chart name="ski-grip" caption="Solid dot · applied force. Hollow dot · requested force beyond the limit." height={460} />
 
 ## 2. Learning from my runs
 
