@@ -26,8 +26,8 @@ export const projects: Project[] = [
         title: "autonomous virtual skier",
         year: 2026,
         tier: "case study",
-        card: "trained a virtual skier on my own runs at Cypress Mountain",
-        description: "I rebuilt Cypress Mountain in MuJoCo and trained a skier on GPS tracks from my phone. On one run down Black Mountain, it reached the base in 90.6 seconds without a single intervention from the backup controller.",
+        card: "trained a reinforcement learning agent to ski down Cypress Mountain",
+        description: "I rebuilt Cypress Mountain in MuJoCo using airborne LiDAR, then trained a virtual skier to imitate my GPS tracks and improve through reinforcement learning. On one Black Mountain run, it reached the base in 90.6 seconds without help from the backup controller.",
         image: "/previews/ski.webp",
         alt: "Autonomous virtual skier carving down Cypress Mountain with obstacle ray fan and projected trajectory",
         links: [
