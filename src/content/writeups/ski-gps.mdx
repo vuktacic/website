@@ -8,8 +8,11 @@ Then I looked at the timestamps.
 
 The median time between GPS measurements was two seconds. At 50 km/h, I'd travel nearly 28 metres between measurements. Depending on the terrain, I could be well into my next turn by the time my phone recorded another point.
 
-{/* Figure 1 — What disappears in two seconds?
-Use one continuous 1 Hz turn from a real run, plotted in local metres with equal axis scales. Toggle between all points and every other point. Keep the camera and time range fixed. Draw straight segments between visible points and let the reader reveal omitted points as hollow circles. Label this as simulated downsampling. No dates, coordinates or run IDs. */}
+<Chart
+    name="gps-downsampling"
+    caption="Simulated downsampling of one real 1 Hz turn in local metres (equal axes). Dropping every other point cuts straight across the carve."
+    height={360}
+/>
 
 I could've stuck to sections where my phone recorded a point every second. That left me with just over five hours of continuous 1 Hz data. I'd be throwing away 87% of my skiing.
 
@@ -29,8 +32,11 @@ Say I'm skiing at a constant 15 m/s through a 90° turn. If I average my velocit
 
 I somehow lost and regained almost a third of my speed in two seconds?
 
-{/* Figure 2 — Velocity vector playground.
-Draw two equal-length arrows from a common origin in velocity space, with a dashed circle at 15 m/s. Drag the second arrow or use a labelled heading slider from 0 to 180 degrees, initially 90. Draw the chord and its midpoint, then toggle polar interpolation to move the tip onto the circle. Show both speeds to one decimal place. At 180 degrees flag the ambiguous turn direction. */}
+<Chart
+    name="gps-velocity-chord"
+    caption="Drag the second velocity arrow or move the slider from 0° to 180°. Averaging the vectors cuts inside the 15 m/s circle; polar interpolation keeps the midpoint on it."
+    height={410}
+/>
 
 For two velocity vectors of equal magnitude $v$ separated by an angle $\Delta\theta$, the speed you get by averaging them is
 
@@ -56,8 +62,11 @@ $$
 
 The first term is the midpoint of the straight line. The second moves it based on how my velocity changed through the turn.
 
-{/* Figure 3 — How far does the curve bend?
-Use a masked two-second example. Show endpoint velocity arrows, a dashed chord and the Hermite curve in local metres. Mark both midpoints and draw the correction vector between them. Reveal the hidden phone measurement on click and label both distances to it. Offer a straight segment and a turn at identical scale. */}
+<Chart
+    name="gps-hermite"
+    caption="One masked two-second turn and one straight segment at identical scale. Endpoint velocities bend the Hermite curve away from the dashed chord toward the hidden phone measurement."
+    height={350}
+/>
 
 Across 12,649 artificial two-second gaps in the training data, this reduced the median position error from 0.714 m to 0.344 m.
 
@@ -73,8 +82,11 @@ For each gap in the training data, I looked at its duration and the time between
 
 I recreated those patterns by removing points from my 1 Hz recordings. A pattern that occurred twice as often in my recordings also showed up twice as often in training.
 
-{/* Figure 4 — Build a training example.
-Show a one-second timeline. Default to four retained measurements at 0, 2, 4 and 6 seconds. Highlight the missing target at 3 seconds. Dim 1 and 5 so it's clear they're hidden from the network. Toggle to 0, 2, 5 and 7 seconds with targets at 3 and 4. Label the three intervals above the strip. Reveal the recorded targets only after the reader selects Show answer. */}
+<Chart
+    name="gps-training-example"
+    caption="How a 1 Hz stretch is masked into a 2–2–2 or 2–3–2 training example. Dimmed seconds are hidden from the network; select Show answer to reveal the recorded target."
+    height={190}
+/>
 
 One limitation here is that I'm measuring how closely I can reproduce what my phone recorded. I don't have an independent measurement of where I actually was.
 
@@ -106,8 +118,18 @@ $$
 
 I compared predicting all four quantities directly against predicting corrections to interpolation. For each comparison, I kept the inputs, network size and random seed the same.
 
-{/* Figure 5 — Direct prediction vs residuals.
-Show paired dots for mean validation loss across five seeds on the 15-pattern study. Use Cartesian residuals throughout. Rows are width 64, endpoints only (0.6933 to 0.6597), width 64, one extra pair (0.6701 to 0.6305), width 128, endpoints only (0.6768 to 0.6476), width 128, one extra pair (0.6625 to 0.6133). Label lower is better. Caption these as four examples from the wider study, not all 35 individual comparisons. */}
+<Chart
+    type="compare"
+    caption="Mean validation loss across five seeds on the 15-pattern study (Cartesian residuals, lower is better) — four representative configurations from the wider 35-comparison study."
+    names={["direct prediction", "Cartesian residual"]}
+    data={[
+        { name: "width 64, endpoints only", before: 0.6933, after: 0.6597 },
+        { name: "width 64, one extra pair", before: 0.6701, after: 0.6305 },
+        { name: "width 128, endpoints only", before: 0.6768, after: 0.6476 },
+        { name: "width 128, one extra pair", before: 0.6625, after: 0.6133 },
+    ]}
+    value={{ domain: [0.58, 0.72], format: ".4f" }}
+/>
 
 Predicting corrections gave me a lower validation loss in all 35 paired comparisons. It also took fewer epochs to reach the same loss.
 
@@ -117,8 +139,11 @@ Since I was reconstructing runs I'd already skied, I could look at what I did co
 
 I tried giving the network zero, one or two extra measurements on each side of the gap. I compared all three on the same missing points, averaging the results over five random seeds.
 
-{/* Figure 6 — Accuracy vs usable gaps.
-Use three aligned rows for 0, 1 and 2 extra pairs. Show the input points beside each row. Plot mean validation loss (0.6529, 0.6217, 0.6156) separately from the share of 12,100 real training and validation gaps with enough context (100%, 83.5%, 72.4%). Use matched 57-pattern study A, Cartesian residuals, two 64-unit layers. Avoid a dual axis. */}
+<Chart
+    name="gps-context-tradeoff"
+    caption="Matched 57-pattern study (Cartesian residuals, two 64-unit layers, five-seed mean). Validation loss is shown on the left and the share of 12,100 real train/validation gaps with enough surrounding fixes on the right."
+    height={190}
+/>
 
 The catch is that every extra point has to be available. Near the start of a run, for example, I might have one earlier measurement but no second one.
 
@@ -130,8 +155,11 @@ I settled on four measurements in total, taking the two endpoints of the gap plu
 
 I tried 36 combinations of network depth, width and input features. I also wanted to see whether knowing how much elevation I'd lost between measurements helped.
 
-{/* Figure 7 — Network size sweep.
-Use grid.json. Show a 3 by 4 heatmap of validation loss for the initial seed. Rows are 1, 2 and 3 hidden layers. Columns are 16, 32, 64 and 128 neurons per layer. Toggle motion only, motion plus elevation change, and both plus slope. Keep the colour scale fixed and print the values. Below, show all five seed scores for each finalist as dots with a mean marker. Never mix the single-seed heatmap with the five-seed averages. */}
+<Chart
+    name="gps-grid-sweep"
+    caption="Top: single-seed (2026) validation loss across depth, width and input features on a fixed colour scale. Bottom: all five seed scores and means for the top three finalists."
+    height={420}
+/>
 
 I trained the three best configurations four more times each, changing the random seed each time. The network that came first on the initial run was third when I averaged all five runs.
 
@@ -145,8 +173,11 @@ I trained a second set of networks to estimate both the missing measurement and 
 
 The model I used to reconstruct my runs had three hidden layers of 128 neurons each. I used its uncertainty in velocity to estimate how far off my heading might be.
 
-{/* Figure 8 — Does the uncertainty score catch mistakes?
-Use a single horizontal bar representing all test heading errors over 10 degrees. Highlight the 70.9% that fell in the highest-risk fifth of predictions, with 29.1% in the remaining four fifths. Label both parts directly. Caption this as a ranking check. Keep the training cutoff separate and do not imply 20% of the archive was rejected. */}
+<Chart
+    name="gps-risk-capture"
+    caption="Ranking check on held-out test days: 70.9% of all heading errors above 10° fell inside the highest-risk fifth of predictions. Training used a separate fixed 10° uncertainty cutoff, not a 20% archive rejection."
+    height={100}
+/>
 
 I ranked the predictions by how uncertain the model was about my heading. The least confident 20% accounted for 70.9% of all heading errors greater than 10°.
 
@@ -156,15 +187,11 @@ For the skier, I used a fixed cutoff. I excluded any reconstruction with an esti
 
 I tested the Gaussian model by hiding measurements from the three ski days I'd set aside. I compared its estimates against cubic Hermite interpolation for position and polar interpolation for velocity.
 
-{/* Figure 9 — Test results for the Gaussian model used in the archive.
-Replace the table below with four compact paired-dot plots only if the same values remain accessible. Give each metric its own scale and units. Label medians and lower is better. Keep speed and vector velocity separate. Use the held-out results below, not the deterministic grid winner or the later ensemble. */}
-
-| Median absolute error | Interpolation | Neural network |
-| --- | ---: | ---: |
-| Position | **0.174 m** | 0.282 m |
-| Velocity vector | 0.824 m/s | **0.591 m/s** |
-| Speed | 0.242 m/s | **0.213 m/s** |
-| Heading | 2.700° | **1.805°** |
+<Chart
+    name="gps-test-results"
+    caption="Held-out three-day test medians for the Gaussian model used in the archive versus cubic Hermite (position) and polar interpolation (velocity, speed, heading). Each metric uses its own scale; lower is better."
+    height={310}
+/>
 
 The network reduced median velocity error by 28% and heading error by 33%. For position, the cubic polynomial still won.
 
@@ -172,8 +199,11 @@ I was more interested in how my speed and direction changed through a turn than 
 
 I ran the model across all 20 days and filtered the results. I now had **12.64 hours of continuous 1 Hz data**, up from 5.06 hours.
 
-{/* Figure 10 — How much skiing did I get back?
-Show two bars on a shared hours axis, starting at zero. Original continuous data 5.06 h, after reconstruction and filtering 12.64 h. Mark the net gain of 7.58 h with a bracket. Explain that filling a gap can reconnect two short recorded stretches, so the gain includes recorded time. Show Cypress training examples separately as a count, 1,530 to 3,718. */}
+<Chart
+    name="gps-recovered-data"
+    caption="Continuous 1 Hz skiing across all 20 days before and after reconstruction and filtering. Filling a single gap can reconnect two short recorded stretches, so the +7.58 h net gain includes recovered recorded time. Cypress training examples are shown separately as a count."
+    height={200}
+/>
 
 Filling in a single second could join two short stretches of recorded skiing into one usable training example. At Cypress Mountain alone, I went from 1,530 examples to **3,718**.
 
