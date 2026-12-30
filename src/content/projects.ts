@@ -29,7 +29,7 @@ export const projects: Project[] = [
         card: "trained a reinforcement learning agent to ski down Cypress Mountain",
         description: "I rebuilt Cypress Mountain in MuJoCo using airborne LiDAR, then trained a virtual skier to imitate my GPS tracks and improve through reinforcement learning.",
         image: "/previews/ski.webp",
-        alt: "Autonomous virtual skier carving down Cypress Mountain with obstacle ray fan and projected trajectory",
+        alt: "Autonomous virtual skier carving down Black Mountain at Cypress in golden-hour lighting",
         links: [
             { label: "gps study", href: "/projects/ski-gps" },
         ],
