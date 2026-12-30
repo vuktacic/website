@@ -48,13 +48,19 @@ export const views = {
     },
 };
 
+// Leave a longer trail of dots low on the slope, below the bright snow on the left peak.
+// Apply this before dithering so the original colours and dot pitch survive the fade.
+const leftShoulder = (x, y) => ramp(0.43 - 0.07 * ramp(0.42, 0.7, y), 0.65, x) ** 1.6;
+const desktopFade = (x, y) => ramp(0.08, 0.5, x) * (1 - 0.7 * ramp(0.6, 1, y));
+
 /** Crops of the edited photo in black-tusk.mjs. zoom is photo pixels per dot. */
 export const photos = {
     "black-tusk": {
         size: [1920, 720],
         zoom: 2.1,
         summit: [1584, 24],
-        fade: (x, y) => ramp(0.08, 0.5, x) * (1 - 0.7 * ramp(0.6, 1, y)),
+        fade: (x, y) => desktopFade(x, y) * leftShoulder(x, y),
+        lightFade: (x, y) => edges(x, y) * leftShoulder(x, y),
     },
     "black-tusk-small": {
         size: [600, 480],
@@ -73,7 +79,8 @@ for (const study of studies) {
     for (const suffix of ["", "-small"]) {
         const base = photos[`black-tusk${suffix}`];
         photos[study + suffix] = {
-            ...base,
+            size: base.size,
+            fade: suffix ? base.fade : desktopFade,
             study,
             map: `study${suffix}`,
             zoom: base.zoom / 1.15,

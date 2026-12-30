@@ -79,10 +79,10 @@ function surface(scene, columns, rows) {
 }
 
 /** Packs that for the page, as three grey images stacked top to bottom. In the first one, middle grey is zero. */
-function lightMap(facing, columns, rows) {
+function lightMap(facing, columns, rows, fade = edges) {
     const pixels = Buffer.alloc(columns * rows * 3);
     for (let k = 0; k < columns * rows; k++) {
-        const edge = edges((k % columns) / columns, Math.floor(k / columns) / rows);
+        const edge = fade((k % columns) / columns, Math.floor(k / columns) / rows);
         pixels[k] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, facing[k * 3] * edge)));
         pixels[k + columns * rows] = Math.round(255 * clamp(facing[k * 3 + 1] * edge));
         pixels[k + columns * rows * 2] = Math.round(255 * clamp(facing[k * 3 + 2] * edge));
@@ -148,7 +148,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     const art = await squares(tone, columns, rows).png({ compressionLevel: 9 }).toFile(here(`${output}/${name}.png`));
     // The studies share the same geometry and crop, so all three reuse one hover map per size.
     if (!maps.has(map)) {
-        const light = await lightMap(facing, columns, rows).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${map}-light.webp`));
+        const light = await lightMap(facing, columns, rows, all[name].lightFade).webp({ quality: 75, effort: 6 }).toFile(here(`${output}/${map}-light.webp`));
         maps.set(map, light.size);
     }
     console.log(`${name}: ${columns}x${rows}, ${(art.size / 1024).toFixed(1)} KB, light ${(maps.get(map) / 1024).toFixed(1)} KB`);
