@@ -1,6 +1,6 @@
 I've been using Slopes to track my skiing for the past few seasons. Over winter break, I thought it'd be fun to take all that data and [train a neural network to ski like me](/projects/ski).
 
-I wanted the skier to predict how sharply I'd turn in the next second. My phone often recorded a point every two seconds.
+I wanted the skier to predict how much I'd turn in a second. My phone had a habit of recording a point every two seconds.
 
 <Chart
     name="gps-downsampling"
@@ -10,15 +10,13 @@ I wanted the skier to predict how sharply I'd turn in the next second. My phone 
 
 ## 1. What my phone recorded
 
-Why not just train on the 0.5 Hz data? I could've, if all I wanted to predict was how much I'd turn over two seconds.
+Draw a straight line between the points at 14 and 16 seconds in the replay and you cut right across the turn. At 15 seconds, the line misses the point I hid by 2.7 metres.
 
-Say my heading changes by 30°. I could've turned 15° each second, or made most of the turn in the first second and been straightening out by the second. Both give me the same total. They'd teach the skier very different things about what to do next.
-
-You can see the problem in the replay. Join the GPS points at 14 and 16 seconds with a straight line and you cut across the inside of the turn. Halfway through, you're 2.7 metres from the point I hid.
+I could've just trained the skier on the 0.5 Hz data. But say I turned 30° in two seconds. Did I turn 15° each second? Or was I already skiing straight again after the first? At 0.5 Hz, I couldn't tell the difference.
 
 Across 20 days and three seasons, I had about 110 hours of recordings, including 40 hours of downhill skiing. Keeping only continuous stretches with a reading every second left me with just over five hours. I'd be throwing away 87% of my skiing.
 
-Those five hours gave me a way to test whether I could fill in the gaps. I could hide a reading, estimate my position, speed and heading, then compare all three against what my phone recorded.
+Those five hours came in handy. I could hide a measurement, estimate my position, speed and heading, then check all three against what my phone recorded.
 
 ## 2. Interpolating through a turn
 
@@ -48,7 +46,7 @@ On 528 validation examples where my heading changed by at least 30°, this cut t
 
 ### Estimating position
 
-If I draw a straight line between two points on a turn, I cut across the inside of it. But I already know how fast I was going and which way I was pointing at both ends.
+Back to the turn in the replay. Slopes also gave me my speed and heading at both ends of the gap, so I knew which way to bend the line.
 
 I used cubic Hermite interpolation to fit a curve that matches both the position and velocity at each end. For a gap lasting $T$ seconds, the midpoint works out to
 
@@ -70,15 +68,15 @@ How much better could a neural network do?
 
 I split the recordings by ski day, setting aside 14 days for training, three for validation and three for testing. That way, overlapping sections of the same run couldn't end up in different splits.
 
-I measured the gaps between GPS points and recreated them by deleting samples from my 1 Hz recordings. For example, to simulate a phone recording every two seconds, I hid every other point and trained the network to predict the missing ones.
+Hiding every other point works fine if my phone consistently records at 0.5 Hz. In practice, it could go from recording every second to every two seconds halfway through a run.
 
-I used 15 timing patterns covering 99.2% of eligible gaps, in proportion to how often they occurred.
+I looked at how far apart the measurements were on either side of each gap, along with the length of the gap itself. Just 15 combinations covered 99.2% of the eligible gaps. I hid points in my 1 Hz data to recreate each pattern in roughly the same proportion I saw on my training days.
 
-One limitation here is that I'm measuring how closely I can reproduce what my phone recorded. I don't have an independent measurement of where I actually was.
+Of course, my phone could've been wrong in the first place. All I can check is how close I got to what it recorded.
 
 ### Network architecture and objective
 
-I started with a multilayer perceptron (MLP) with two hidden layers of 64 neurons each and ReLU activations. I worked in local Cartesian coordinates, which gave me four quantities to predict at each missing point, $(x, y, v_x, v_y)$.
+I started with a small multilayer perceptron (MLP). It had two hidden layers of 64 neurons each and used ReLU activations. For each missing point, I predicted position and velocity in local Cartesian coordinates $(x, y, v_x, v_y)$.
 
 If I'd simply added up the squared errors, velocity would've accounted for roughly 81% of the loss on my interpolation baseline. I wanted position and velocity to carry equal weight, so I divided each error by the corresponding root mean square (RMS) error of the baseline on the training data.
 
@@ -94,7 +92,7 @@ Here $\sigma_p$ and $\sigma_v$ are the baseline RMS errors. I kept them fixed so
 
 ### Learning residuals
 
-Cubic interpolation was already getting me pretty close. What if I gave the network the much smaller job of correcting that estimate?
+Interpolation was already getting me pretty close. Why make the network start from scratch?
 
 Say interpolation puts me 12 metres east of the last measurement and my phone puts me at 12.4. The network only needs to predict the remaining 0.4 metres. That difference is called the residual.
 
@@ -123,7 +121,7 @@ Predicting corrections gave me a lower validation loss in all 35 paired comparis
 
 Since I was reconstructing runs I'd already skied, I could look at what I did coming out of a turn just as easily as what I did going into it.
 
-I tried adding one or two GPS points on each side of the gap. More context comes at a cost. Near the start of a run, for example, I might have one earlier point but no second one. So I measured both the error on the same targets and how many gaps each model could handle.
+I started with just the two endpoints, then added one extra measurement on either side, then two. Each time I did this, I lost some of the gaps near the start and end of a run. I wanted to see how much accuracy I was getting in return, so I compared all three networks on the same missing points.
 
 <Chart
     name="gps-context-tradeoff"
@@ -145,17 +143,19 @@ I trained 36 networks, varying the number of layers, the neurons per layer and w
     height={440}
 />
 
-The first run favoured three layers of 64 neurons using motion alone. I retrained the top three configurations four more times each. Across five runs, two layers of 128 neurons with elevation change edged ahead. The differences were small, so I went with the lowest average loss.
+On the first pass, three layers of 64 neurons using motion alone came out on top.
+
+I retrained the top three configurations four more times each. Averaged over all five runs, two layers of 128 neurons with elevation change won by a hair.
 
 ## 4. How confident is the model?
 
-An error in heading can turn a straight stretch into a turn I never made. I wanted to catch those mistakes before training the skier.
+If I got a single heading wrong on a straight run, it'd look like I turned one way and immediately turned back. I'd then be training the skier to copy a turn I never made.
 
 I trained a second set of networks to predict both motion and uncertainty using a multivariate Gaussian. The model I used had three hidden layers of 128 neurons. From its velocity predictions I could estimate the uncertainty in my heading.
 
-How well did that flag mistakes? The least confident 20% of predictions contained 70.9% of all heading errors over 10°.
+I sorted the predictions by how confident the network was. The bottom 20% accounted for 70.9% of the times it got my heading wrong by more than 10°.
 
-For training, I discarded any reconstruction with more than 10° of estimated heading uncertainty. I also skipped any training example that crossed one of those gaps.
+For the skier, I left out any training example that included a reconstructed point with more than 10° of estimated heading uncertainty.
 
 ## 5. Results
 
@@ -169,9 +169,9 @@ I tested the Gaussian model by hiding measurements from the three ski days I'd s
 
 The network reduced median velocity error by 28% and heading error by 33%. For position, the cubic polynomial still won.
 
-I was more interested in how my speed and direction changed through a turn than exactly where I was on the run. For that, I was happy to trade an extra 11 cm of median position error for a better estimate of my heading.
+I could live with the extra 11 cm of median position error. I was trying to teach the skier how sharply to turn, after all.
 
-I ran the model across all 20 days and filtered the results. I now had 12.64 hours of continuous 1 Hz data, up from 5.06 hours.
+After running the model across all 20 days and filtering out the predictions I was less confident in, I had 12.64 hours of continuous 1 Hz data, up from 5.06 hours.
 
 <Chart
     name="gps-recovered-data"
@@ -181,4 +181,4 @@ I ran the model across all 20 days and filtered the results. I now had 12.64 hou
 
 At Cypress Mountain alone, that gave me 3,718 training examples for the skier, up from 1,530.
 
-With that, I could finally get back to [teaching a neural network to ski like me](/projects/ski).
+I could finally get back to [teaching a neural network to ski like me](/projects/ski).
