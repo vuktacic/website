@@ -6,13 +6,13 @@ So I turned off the assists and let the skier practise in MuJoCo using reinforce
 
 ![The original simulated skier descending Black Mountain](/projects/ski/descent.mp4 "My first attempt at skiing down Black Mountain.")
 
-Over winter break, I exported three seasons of ski data from Slopes. I wanted to see if I could train a neural network to ski like me.
+Over winter break, I exported three seasons of skiing from Slopes. That gave me about 40 hours of GPS tracks and a surprisingly difficult question. What does it actually mean to ski like me?
 
 ## 1. Building a ski simulator
 
 I could've had the skier follow my GPS track all the way down Cypress. I was more interested in what it'd do if I dropped it at the top of a run and let it pick its own line.
 
-Slopes records my position, speed and heading. That's about as much as I had to go off of, so I narrowed it down to two things. How sharply do I turn and how fast do I ski?
+My phone had no idea how much weight I was putting on my outside ski. It did record my position, speed and heading, so I figured I could at least teach the skier how sharply I turn and how fast I ski.
 
 ### Rebuilding Cypress
 
@@ -21,7 +21,7 @@ I combined two airborne LiDAR surveys from Metro Vancouver with elevation data f
 ![Cypress Mountain terrain viewed from above](/projects/ski/cypress-overview.webp "Cypress Mountain overview")
 ![The reconstructed terrain around Cypress Bowl](/projects/ski/cypress-bowl.webp "Cypress Bowl")
 
-One slight issue with using bare-earth elevation data is that I could ski straight through the trees.
+There was one slight problem with the bare-earth model. I could ski straight through the trees.
 
 I used the difference in height between the ground and the canopy to figure out where the trees were. I also marked out the trails, steep sections and other obstacles.
 
@@ -47,15 +47,15 @@ The circle shows how much grip I have skiing straight down a 20° slope with $\m
 
 <Chart name="ski-grip" caption="The solid dot shows what the skis can deliver. The hollow dot shows what I'd need to hold the turn." height={460} />
 
-When the hollow dot appears outside the circle, you wipe out.
+When the hollow dot appears outside the circle, you can wipe out.
 
 ## 2. Learning from my runs
 
 ### Behavioural cloning
 
-I started by trying to predict what I'd do over the next two seconds given what I could see in front of me.
+The idea behind behavioural cloning was simple enough. Put the skier somewhere I'd been, show it the terrain ahead and see if it could predict what I did next.
 
-For each training example, I took four consecutive GPS measurements a second apart. I put the skier at the second point and used the first to work out how quickly I was already turning. The last point told me how much I'd turned over the next two seconds and how fast I was going by the end.
+For each training example, I took four consecutive GPS measurements a second apart. I put the skier at the second point. Looking back one second told me how quickly I was already turning. Looking two seconds ahead told me how much I'd turned and how fast I was going by then. Those were my training targets.
 
 To give the skier some idea of where the trees were, I measured the distance to the nearest obstacle in seven directions, up to 42 metres away. Between those seven distances, my speed, my change in heading and the slope along and across my skis, I had 11 inputs.
 
@@ -63,13 +63,13 @@ Every two seconds, the network picked a target speed and scored 11 possible turn
 
 ### Who was actually steering?
 
-Before committing to a turn, I simulated each option 3.5 seconds ahead and gave preference to lines that went downhill and stayed clear of obstacles.
+I didn't quite trust the network to pick a line on its own. I simulated each of the 11 turns for 3.5 seconds and adjusted the scores to favour lines that took me downhill and kept me away from obstacles.
 
-I also wrote a backup controller that checked the skier's path five times a second. If it looked like I was going to come within four metres of an obstacle, the backup could take over.
+I also wrote a backup controller that checked the skier's path five times a second. If the projected path came within four metres of an obstacle, the backup could take over.
 
 <Chart name="ski-original-scrubber" caption="Dashed line · 2.1-second projection" height={470} />
 
-The backup took over on 77 of the 438 updates in the video. Even when it didn't, I'd already helped the network pick a turn.
+On the run at the top of the page, the backup took over on 77 of the 438 updates. Even when it didn't, I'd already helped the network pick a turn.
 
 So how much of the skiing was the network actually doing?
 
@@ -77,7 +77,7 @@ So how much of the skiing was the network actually doing?
 
 I set every weight in the network to zero. That gave every turn the same score, leaving the terrain checks and backup controller to get the skier down the mountain.
 
-I trained the skier on five days at Cypress and picked 26 starting points from two other days. I ran each start four times with different random seeds. To count as clear, the skier had to last 30 seconds without any of the four ski contact points clipping flagged terrain.
+I'd trained the skier on five days at Cypress. I picked 26 starting points from two other days and ran each one four times with different random seeds. That gave me 104 trials per version. To count as clear, the skier had to last 30 seconds without any of the four ski contact points clipping flagged terrain.
 
 I also tried 12 longer runs down Black Mountain.
 
@@ -86,17 +86,19 @@ I also tried 12 longer runs down Black Mountain.
 | Original network with assistance | 75 / 104 | 5 / 12 |
 | Zeroed network with assistance | 76 / 104 | 7 / 12 |
 
-Apparently I'd written a half-decent skier in the process of trying to keep my neural network out of the trees.
+In trying to keep my neural network out of the trees, I'd written a half-decent skier.
 
 ### Would more data help?
 
-Of the 40 hours I'd spent skiing over three seasons, only five had continuous GPS measurements every second. I was also throwing out a disproportionate amount of my slower skiing. I averaged 12.35 m/s in the sections recorded every second and 9.80 m/s in those recorded every two seconds.
+Remember those four GPS points I needed a second apart? That requirement alone cut my 40 hours of skiing down to five.
+
+It also meant I'd thrown out a lot of my slower skiing. I averaged 12.35 m/s when my phone recorded every second and 9.80 m/s when it recorded every two.
 
 I went on a very long tangent and [trained a separate neural network to reconstruct the missing GPS measurements](/projects/ski-gps).
 
 That got me up to 12.6 hours across all my recordings. At Cypress, I went from 1,530 to 3,718 training examples. The GPS network had seen all seven days at Cypress, including the two I used to evaluate the skier.
 
-I reran the same 104 trials after retraining. Then I turned off the terrain screening that helped the network pick a line. Finally, I turned off the backup controller as well.
+I retrained the network and ran the same 104 trials again. This time I also tried removing the assists one at a time, starting with the code that scored each turn based on the terrain.
 
 <Chart name="ski-trials" caption="Trials completed without clipping an obstacle or flagged terrain." height={220} />
 
@@ -104,9 +106,9 @@ The extra data got me through 11 more trials. Turning off terrain screening cost
 
 ## 4. Teaching the skier to recover
 
-At 12 m/s, my skier travelled 24 metres between decisions. The backup had ten chances to correct it in that time.
+I'd given the backup ten chances to steer for every one I gave the network. At 12 m/s, the skier could travel 24 metres before the network got another say.
 
-I let the network steer five times a second as well, bringing that down to 2.4 metres. It could now pick any turn rate and target speed over the next second.
+I bumped the network up to five decisions a second as well. That brought the distance down to 2.4 metres. I also dropped the 11 preset turns and let it pick a continuous turn rate and a target speed for the next second.
 
 I also gave it the elevation drop, clearance and trail coverage in each of the seven directions, bringing the total to 35 inputs. Mirroring every run doubled my training set to 7,436 examples.
 
@@ -116,7 +118,7 @@ With those changes, the skier cleared 56 of the 104 trials on its own, up from 1
 
 I don't make a habit of skiing straight at trees, so I had very little training data for what to do once the skier found itself heading towards one.
 
-I let it figure that out in MuJoCo using proximal policy optimization (PPO). Starting with the network I'd trained on my runs, I let it ski unassisted for up to 45 seconds at a time.
+So I took the network I'd trained on my runs and let it ski unassisted in MuJoCo for up to 45 seconds at a time. I used a reinforcement learning algorithm called proximal policy optimization (PPO) to update the network based on how those runs went.
 
 I rewarded it for skiing downhill and staying on the trail. It lost points for getting within seven metres of obstacles, changing commands abruptly or skiing outside of 6.5 to 16.5 m/s. Crashing or stopping ended the run.
 
@@ -126,7 +128,9 @@ Each network made 400,000 decisions during training, or roughly 22 hours of simu
 
 At this point I'd given the skier plenty of reasons to get down the mountain and very little reason to ski like me.
 
-I tried penalizing it for deviating from the original network's choices using KL divergence. I trained three networks each way.
+I kept a frozen copy of the network from behavioural cloning. Given the same stretch of terrain, how differently would the two networks steer?
+
+I used KL divergence to measure how much their predicted distributions over actions differed. I trained three networks with a small penalty for drifting away from the original and three without.
 
 | Training setup | Clear trials per run, out of 104 | Average |
 | --- | --- | ---: |
@@ -139,7 +143,7 @@ PPO alone gave me both the best and worst skier. I kept the penalty for the fina
 
 I put the skier back at the top of Black Mountain, in the same spot as the first video. I left the backup on and let the network pick its own line.
 
-It made it to the base in 90.6 seconds. The backup kicked in for the first time 10.6 seconds later.
+It made it to the base in 90.6 seconds. The backup didn't kick in until 10.6 seconds later, while the skier was coasting to a stop.
 
 ![Final skier descending Black Mountain](/projects/ski/descent-rl.mp4 "Black Mountain, Cypress.")
 
@@ -151,19 +155,19 @@ I picked that spot from a training day. Across all 12 Black Mountain starts, the
 
 ### Mount Strachan
 
-The backup got me from 76 to 92 clear trials out of 104. On Mount Strachan it stopped the skier on all 12 runs.
+On the short trials, enabling the backup got me from 76 to 92 clear runs out of 104. On Mount Strachan, it brought the skier to a stop on all 12 attempts.
 
 If I leave four metres on either side of a ten-metre gap in the trees, I've got two metres left to ski through. Good luck making a turn in there.
 
 <Chart name="ski-strachan-choke" caption="Orange marks the four-metre buffer." height={440} />
 
-Without the backup it made it down six of the 12 runs. It clipped flagged terrain on all six.
+With the backup off, the skier made it down six times. It clipped flagged terrain on all six.
 
 ### Does it ski like me?
 
-My median turn radius was 64 metres. After behavioural cloning, the skier's was 133 metres. Reinforcement learning brought that down to 114 metres unassisted, at a median speed of 10.5 m/s compared to my 12.2 m/s.
+My median turn radius was 64 metres. The skier's was 133 metres after behavioural cloning and 114 metres after reinforcement learning, skiing unassisted. It was also a bit slower, with a median speed of 10.5 m/s to my 12.2 m/s.
 
-So I got it down Black Mountain. My turns are still nearly half the size of its turns.
+So I got it down Black Mountain. I still take a much tighter line.
 
 <hr style={{ margin: "2.5rem 0", border: 0, borderTop: "1px solid #3f3f46" }} />
 
