@@ -153,8 +153,18 @@ body {
     }
 }
 
-/* Formulas in writeups. Ones wider than a phone scroll sideways on their own. */
+/* Formulas in writeups. Centered by default; ones wider than a phone scroll sideways on their own. */
 .katex-display {
-    overflow: auto hidden;
+    display: block;
+    width: 100%;
+    margin-block: 1.5rem;
     padding-block: 0.25rem;
+    overflow: auto hidden;
+    text-align: center;
+    color: #f4f4f5;
+}
+
+.katex-display > .katex {
+    display: inline-block;
+    text-align: center;
 }

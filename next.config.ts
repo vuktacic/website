@@ -1,3 +1,4 @@
+import path from "node:path";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
@@ -12,7 +13,12 @@ const nextConfig: NextConfig = {
     devIndicators: false,
 };
 
-// Adds tables and LaTeX to Markdown. Turbopack needs plugins by name.
-const withMDX = createMDX({ options: { remarkPlugins: ["remark-gfm", "remark-math"], rehypePlugins: ["rehype-katex"] } });
+// Adds tables and LaTeX to Markdown. Turbopack needs plugins by name or absolute path.
+const withMDX = createMDX({
+    options: {
+        remarkPlugins: ["remark-gfm", "remark-math", path.resolve(process.cwd(), "src/content/remark-display-math.mjs")],
+        rehypePlugins: ["rehype-katex"],
+    },
+});
 
 export default withMDX(nextConfig);
