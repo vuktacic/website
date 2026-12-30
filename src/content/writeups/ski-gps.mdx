@@ -1,30 +1,28 @@
 I've been using Slopes to track my skiing for the past few seasons. Over winter break, I thought it'd be fun to take all that data and [train a neural network to ski like me](/projects/ski).
 
-To teach it how I turn, I needed to reconstruct how my speed and direction changed between GPS readings.
+I wanted the skier to predict how sharply I'd turn in the next second. My phone often recorded a point every two seconds.
 
 <Chart
     name="gps-downsampling"
-    caption="The pink line follows my recorded track. The blue line skips every other reading."
+    caption="I hid every other point from a run recorded at 1 Hz. Watch what happens between 14 and 16 seconds."
     height={420}
 />
 
 ## 1. What my phone recorded
 
-Across 20 days and three seasons, I'd recorded about 110 hours on the mountain. Roughly 40 of those were spent skiing downhill. I figured that was plenty of data.
+Why not just train on the 0.5 Hz data? I could've, if all I wanted to predict was how much I'd turn over two seconds.
 
-Then I looked at the timestamps.
+Say my heading changes by 30°. I could've turned 15° each second, or made most of the turn in the first second and been straightening out by the second. Both give me the same total. They'd teach the skier very different things about what to do next.
 
-The median gap was two seconds. At 50 km/h, I'd travel nearly 28 metres in that time. Depending on the terrain, I could be well into my next turn by the time my phone recorded another point.
+You can see the problem in the replay. Join the GPS points at 14 and 16 seconds with a straight line and you cut across the inside of the turn. Halfway through, you're 2.7 metres from the point I hid.
 
-I could've stuck to sections where my phone recorded a point every second. That left me with just over five hours of continuous 1 Hz data. I'd be throwing away 87% of my skiing.
+Across 20 days and three seasons, I had about 110 hours of recordings, including 40 hours of downhill skiing. Keeping only continuous stretches with a reading every second left me with just over five hours. I'd be throwing away 87% of my skiing.
 
-That gave me five hours of data I could use to test an idea. I could hide a point, estimate where I'd been, then check my answer against my phone.
+Those five hours gave me a way to test whether I could fill in the gaps. I could hide a reading, estimate my position, speed and heading, then compare all three against what my phone recorded.
 
 ## 2. Interpolating through a turn
 
 Before throwing a neural network at the problem, I wanted to see how far I could get with interpolation.
-
-Slopes records my position, speed and heading at each point. Given two points two seconds apart, I wanted to estimate all three quantities at the missing second.
 
 ### Where did the speed go?
 
