@@ -1,5 +1,13 @@
 I've been using Slopes to track my skiing for the past few seasons. Over winter break, I thought it'd be fun to take all that data and [train a neural network to ski like me](/projects/ski).
 
+Here's a turn I recorded at one point per second. I've removed one point. Where would you put it?
+
+<Chart
+    name="gps-downsampling"
+    caption="The dashed line joins two GPS points recorded two seconds apart."
+    height={420}
+/>
+
 ## 1. What my phone recorded
 
 Across 20 days and three seasons, I'd recorded about 110 hours on the mountain. Roughly 40 of those were spent skiing downhill. I figured that was plenty of data.
@@ -8,17 +16,9 @@ Then I looked at the timestamps.
 
 The median time between GPS measurements was two seconds. At 50 km/h, I'd travel nearly 28 metres between measurements. Depending on the terrain, I could be well into my next turn by the time my phone recorded another point.
 
-<Chart
-    name="gps-downsampling"
-    caption="Skip one point on this turn and the straight line misses it by 3.3 m."
-    height={190}
-/>
-
 I could've stuck to sections where my phone recorded a point every second. That left me with just over five hours of continuous 1 Hz data. I'd be throwing away 87% of my skiing.
 
-Those five hours did give me a way to test an idea, though. If I deleted a measurement halfway through a turn, how accurately could I put it back?
-
-That ended up becoming a project in its own right.
+Those five hours gave me a way to run the opening experiment thousands of times. I could hide a point, estimate where I'd been, then check my answer against my phone.
 
 ## 2. Interpolating through a turn
 
@@ -30,11 +30,11 @@ Slopes records my position, speed and heading at each point. Given two points tw
 
 Say I'm skiing at a constant 15 m/s through a 90° turn. If I average my velocity vectors at either end of the turn, I get a speed of 10.6 m/s halfway through.
 
-I somehow lost and regained almost a third of my speed in two seconds?
+I somehow lost and regained almost a third of my speed in two seconds? Try tightening the turn below.
 
 <Chart
     name="gps-velocity-chord"
-    caption="Change the angle. Both speeds stay at 15 m/s, but their vector average drops."
+    caption="Both velocity vectors have a magnitude of 15 m/s."
     height={410}
 />
 
@@ -52,15 +52,15 @@ On 528 validation examples where my heading changed by at least 30°, this cut t
 
 If I draw a straight line between two points on a turn, I cut across the inside of it. But I already know how fast I was going and which way I was pointing at both ends.
 
-I used **cubic Hermite interpolation** to fit a curve that matches both the position and velocity at each end. For a gap lasting $T$ seconds, the midpoint works out to
+I used cubic Hermite interpolation to fit a curve that matches both the position and velocity at each end. For a gap lasting $T$ seconds, the midpoint works out to
 
 $$
-\mathbf{p}_{\text{mid}} =
-\frac{\mathbf{p}_0 + \mathbf{p}_1}{2}
-+ \frac{T}{8}(\mathbf{v}_0 - \mathbf{v}_1)
+\vec{p}_{\text{mid}} =
+\frac{\vec{p}_0 + \vec{p}_1}{2}
++ \frac{T}{8}(\vec{v}_0 - \vec{v}_1)
 $$
 
-The first term puts me halfway along the straight line. The second uses the change in velocity to move that estimate towards the outside of the turn. On the turn at the top of this page, that took the error from 3.3 m to 14 cm.
+The first term puts me halfway along the straight line. The second uses the change in velocity to move that estimate towards the outside of the turn. On the first turn you saw, the straight line missed by 2.7 m. Using the velocities brought that down to about half a metre.
 
 Across 12,649 artificial two-second gaps in the training data, this reduced the median position error from 0.714 m to 0.344 m.
 
@@ -86,9 +86,9 @@ If I'd simply added up the squared errors, velocity would've accounted for rough
 
 $$
 \mathcal{L} = \frac{1}{2}\left(
-\frac{\lVert \hat{\mathbf{p}}-\mathbf{p}\rVert^2}{\sigma_p^2}
+\frac{\lVert \hat{\vec{p}}-\vec{p}\rVert^2}{\sigma_p^2}
 +
-\frac{\lVert \hat{\mathbf{v}}-\mathbf{v}\rVert^2}{\sigma_v^2}
+\frac{\lVert \hat{\vec{v}}-\vec{v}\rVert^2}{\sigma_v^2}
 \right)
 $$
 
@@ -98,17 +98,17 @@ Here $\sigma_p$ and $\sigma_v$ are the baseline RMS errors. I kept them fixed so
 
 Cubic interpolation was already getting me pretty close. What if I gave the network the much smaller job of correcting that estimate?
 
-Say interpolation puts me 12 metres east of the last measurement and my phone puts me at 12.4. The network only needs to predict the remaining 0.4 metres. That difference is called the **residual**.
+Say interpolation puts me 12 metres east of the last measurement and my phone puts me at 12.4. The network only needs to predict the remaining 0.4 metres. That difference is called the residual.
 
 $$
-\hat{\mathbf{y}} = \mathbf{y}_{\text{interp}} + f_\theta(X)
+\hat{\vec{y}} = \vec{y}_{\text{interp}} + f_\theta(X)
 $$
 
-I compared predicting all four quantities directly against predicting corrections to interpolation. For each comparison, I kept the inputs, network size and random seed the same.
+I trained pairs of networks on the same examples. One predicted position and velocity directly. The other predicted the correction. I kept the network size and random seed the same within each pair.
 
 <Chart
     type="compare"
-    caption="Mean validation loss across five seeds on the 15-pattern study (Cartesian residuals, lower is better) — four representative configurations from the wider 35-comparison study."
+    caption="Four of the 35 comparisons. Each value is the mean validation loss over five runs. Lower is better."
     names={["direct prediction", "Cartesian residual"]}
     data={[
         { name: "width 64, endpoints only", before: 0.6933, after: 0.6597 },
@@ -125,15 +125,13 @@ Predicting corrections gave me a lower validation loss in all 35 paired comparis
 
 Since I was reconstructing runs I'd already skied, I could look at what I did coming out of a turn just as easily as what I did going into it.
 
-I tried giving the network zero, one or two extra measurements on each side of the gap. I compared all three on the same missing points, averaging the results over five random seeds.
+I tried adding one or two GPS points on each side of the gap. More context comes at a cost. Near the start of a run, for example, I might have one earlier point but no second one. So I measured both the error on the same targets and how many gaps each model could handle.
 
 <Chart
     name="gps-context-tradeoff"
-    caption="Matched 57-pattern study (Cartesian residuals, two 64-unit layers, five-seed mean). Validation loss is shown on the left and the share of 12,100 real train/validation gaps with enough surrounding fixes on the right."
+    caption="Lower loss is better on the left. Higher coverage is better on the right."
     height={190}
 />
-
-The catch is that every extra point has to be available. Near the start of a run, for example, I might have one earlier measurement but no second one.
 
 The first pair accounted for 84% of the total drop in loss. Adding a second pair reduced loss by another 1%, but the share of gaps I could use fell from 83.5% to 72.4%.
 
@@ -157,7 +155,7 @@ An error in heading can turn a straight stretch into a turn I never made. I want
 
 I trained a second set of networks to predict both motion and uncertainty using a multivariate Gaussian. The model I used had three hidden layers of 128 neurons. From its velocity predictions I could estimate the uncertainty in my heading.
 
-How well did that flag mistakes? **The least confident 20% of predictions contained 70.9% of all heading errors over 10°.**
+How well did that flag mistakes? The least confident 20% of predictions contained 70.9% of all heading errors over 10°.
 
 For training, I discarded any reconstruction with more than 10° of estimated heading uncertainty. I also skipped any training example that crossed one of those gaps.
 
@@ -167,7 +165,7 @@ I tested the Gaussian model by hiding measurements from the three ski days I'd s
 
 <Chart
     name="gps-test-results"
-    caption="Held-out three-day test medians for the Gaussian model used in the archive versus cubic Hermite (position) and polar interpolation (velocity, speed, heading). Each metric uses its own scale; lower is better."
+    caption="Median errors on three held-out ski days. Each row has its own scale."
     height={310}
 />
 
@@ -175,14 +173,14 @@ The network reduced median velocity error by 28% and heading error by 33%. For p
 
 I was more interested in how my speed and direction changed through a turn than exactly where I was on the run. For that, I was happy to trade an extra 11 cm of median position error for a better estimate of my heading.
 
-I ran the model across all 20 days and filtered the results. I now had **12.64 hours of continuous 1 Hz data**, up from 5.06 hours.
+I ran the model across all 20 days and filtered the results. I now had 12.64 hours of continuous 1 Hz data, up from 5.06 hours.
 
 <Chart
     name="gps-recovered-data"
-    caption="Continuous 1 Hz skiing across all 20 days before and after reconstruction and filtering. Filling a single gap can reconnect two short recorded stretches, so the +7.58 h net gain includes recovered recorded time. Cypress training examples are shown separately as a count."
+    caption="Filling a gap can reconnect two stretches of recorded skiing, so the gain includes time my phone already captured."
     height={200}
 />
 
-Filling in a single second could join two short stretches of recorded skiing into one usable training example. At Cypress Mountain alone, I went from 1,530 examples to **3,718**.
+At Cypress Mountain alone, that gave me 3,718 training examples for the skier, up from 1,530.
 
 With that, I could finally get back to [teaching a neural network to ski like me](/projects/ski).
