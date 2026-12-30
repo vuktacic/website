@@ -1,10 +1,12 @@
+## TL;DR
+
+I tried teaching a neural network to ski like me using behavioural cloning. Then I set every weight to zero and the skier cleared one more trial than before (76 vs. 75 out of 104). Apparently the code I'd written to keep it out of the trees was doing a lot of the skiing.
+
+So I turned off the assists and let the skier practise in MuJoCo using reinforcement learning.
+
 ![The original simulated skier descending Black Mountain](/projects/ski/descent.mp4 "My first attempt at skiing down Black Mountain.")
 
 Over winter break, I exported three seasons of ski data from Slopes. I wanted to see if I could train a neural network to ski like me.
-
-The skier in the video made it down Black Mountain. I was pretty happy with that until I tried setting every weight in the network to zero.
-
-Across 104 short trials, it cleared one more run than it had with the network turned on.
 
 ## 1. Building a ski simulator
 
