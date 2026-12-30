@@ -55,7 +55,9 @@
     }
 
     .art[data-artwork="black-tusk"] {
-        --rise: -16px;
+        /* Tuck the peak beside the email. Lower it as the gap narrows. */
+        --rise: round(clamp(30px, 50vw - 146px, 48px), 1px);
+        right: -96px;
     }
 }
 
